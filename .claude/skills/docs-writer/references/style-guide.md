@@ -1,352 +1,317 @@
 # Continia Documentation Style Guide (Agent Reference)
 
-This file is the machine-optimized style reference for the Continia docsWriter agent. It was generated from the human-written Continia Docs style guide and re-compiled into one rule per decision, each with an explicit default, exception, and example. It covers all Continia products. The human guide is the source of truth. Changelogs and UI copy have separate style guides and are out of scope here. Examples labeled **Example:** are illustrative, not quoted from published articles. `<!-- GAP -->` and `<!-- CONFLICT -->` comments mark places where the source guide is silent or contradicts itself.
+This file is a machine-optimized style reference for the Continia docsWriter agent. It was generated from the human-written Continia Docs style guide. It restates the same rules as direct instructions with explicit defaults, exceptions, and examples, ordered by the sequence in which an article is written. It covers all Continia products. Examples labeled **Example:** are either quoted from the human style guide or are generic illustrations; no example here is quoted from published articles.
 
 ## Table of contents
 
-1. [Metadata, filename, and headings](#1-metadata-filename-and-headings)
-2. [Choosing the article type and template](#2-choosing-the-article-type-and-template)
-3. [Writing introductions](#3-writing-introductions)
+1. [Metadata, IDs, and article skeleton](#1-metadata-ids-and-article-skeleton)
+2. [Choosing the article type and its template](#2-choosing-the-article-type-and-its-template)
+3. [Writing introductions, examples, and scenarios](#3-writing-introductions-examples-and-scenarios)
 4. [Writing procedures](#4-writing-procedures)
 5. [Formatting UI references](#5-formatting-ui-references)
 6. [Callouts](#6-callouts)
 7. [Links and cross-references](#7-links-and-cross-references)
-8. [Tables, lists, and footnotes](#8-tables-lists-and-footnotes)
+8. [Tables, lists, footnotes, and HTML](#8-tables-lists-footnotes-and-html)
 9. [Vocabulary, grammar, and phrasing](#9-vocabulary-grammar-and-phrasing)
 10. [Sentence-pattern library](#10-sentence-pattern-library)
 11. [Images, media, files, and template variables](#11-images-media-files-and-template-variables)
 
+Scope: Changelogs and UI copy have their own dedicated style guides. Do not apply this file to them.
+<!-- GAP: the dedicated changelog and UI copy style guides are referenced by the human guide but are not part of this input -->
+
 ---
 
-## 1. Metadata, filename, and headings
+## 1. Metadata, IDs, and article skeleton
 
-### 1.1 File skeleton
+### 1.1 File layout
 
-Write every article file in this order, top to bottom:
+Write every article in this order:
 
-1. Optional `vars` block (only when the article uses reusable content that has variables; see section 11.5).
-2. The filename as an h1.
+1. Optional `vars` YAML block (only when included reusable content uses a variable; see section 11.5).
+2. The filename as an h1: lowercase, hyphens instead of spaces.
 3. The `meta` block.
-4. The article title as an h2.
-5. Body headings (h3 and h4 only).
+4. The article title as a heading.
+5. The body.
 
-````markdown
----
-vars:
-  [variable_name]: [Variable content]
----
-# [filename-in-lowercase-with-hyphens]
-
-```meta
-title: [Article title in sentence case]
-date: [dd-mm-yyyy]
-description: [A few words on what the article is about.]
-id: [PREFIX]-###
-lang: en
-```
-
-## [Article title in sentence case]
-
-### [Section or procedure heading]
-
-#### [Sub-section or procedure heading]
-````
-
-<!-- GAP: the human guide does not state where the h2 title sits relative to the meta block; the skeleton places it directly after the meta block -->
-
-<!-- CONFLICT: human guide says in the metadata section to use a meta fence (title/date/description/id/lang) but in the translation section refers to "YAML front matter" with title and description keys; resolved as the meta fence for the article metadata; the --- block is used only for vars — human review needed -->
-
-<!-- CONFLICT: human guide says the filename is an h1 and the title is an h2, with h3/h4 for other headings (Typora section), but says the title is also an h1 with h2–h4 for other headings (GitBook section); resolved as the Typora file convention because the agent writes markdown files — human review needed -->
+Heading levels:
 
 | Level | Use | Example |
 |---|---|---|
-| `#` (h1) | Filename only: lowercase, hyphens instead of spaces, no other text | `# basic-concepts-in-expense-management` |
-| `##` (h2) | Article title only | `## Basic concepts in Expense Management` |
-| `###` (h3) | Main sections and procedure headings | `### Working with documents` |
-| `####` (h4) | Sub-sections and procedure headings under an h3 | `#### To import a document` |
+| h1 | Filename slug. One per file, above the `meta` block. | `# basic-concepts-in-expense-management` |
+| h2 | Article title. | `## Basic concepts in Expense Management` |
+| h3 | Section headings. | `### Working with documents` |
+| h4 | Procedure or subsection headings nested under an h3. | `#### To import a document` |
 
-Rules:
+<!-- CONFLICT: the human guide gives two heading hierarchies. The Typora variant (filename h1, title h2, remaining headings h3/h4) is used here because the agent writes markdown source. The GitBook variant is: filename h1, title h1, remaining headings h2-h4. Human review needed. -->
 
-- Do not use h5 or deeper.
-- ✅ `# basic-concepts-in-expense-management` ❌ `# Basic Concepts in Expense Management`
-- Write all titles and headings in sentence case. Capitalize proper nouns (solution names, Business Central). ✅ `Understanding data responsibility in Continia Banking` ❌ `Understanding Data Responsibility In Continia Banking`
-- Write procedure headings as `To [verb] [object]`. ✅ `To apply entries for a customer association`
-- Title patterns per article type are in section 2.
-- When the title applies to several solutions, include the solution name in the title. ✅ `Requesting events and external functions in Continia Expense Management`
-- Add "Continia" before a solution name in a title only when the title has room. Do not apply the first-mention full-name rule (section 9.4) to titles, metadata titles, or metadata descriptions.
+Heading rules:
 
-### 1.2 Meta fields
+- Use sentence case for the article title and all headings. Keep proper nouns, solution names, and UI element names in their own capitalization.
+- Start procedure headings with "To" plus a verb. Example: `To apply entries for a customer association`.
+- Use a procedure heading at h3 when it sits directly under the title, and at h4 when it sits under an h3 section.
+
+**Example:**
+
+````
+# basic-concepts-in-expense-management
+
+```meta
+title: Basic concepts in Expense Management
+date: 31-12-2025
+description: [Short description of the article.]
+id: EM-###
+lang: en
+```
+
+## Basic concepts in Expense Management
+
+[Introduction.]
+
+### Working with documents
+
+#### To import a document
+````
+
+### 1.2 Metadata fields
+
+Include all five fields in a fenced `meta` block.
 
 | Field | Rule | Example |
 |---|---|---|
-| `title` | Same wording as the article title. Optional exception: append `in [solution name]` to the metadata title only. | Title: `Enhanced line recognition`; metadata title: `Enhanced line recognition in Document Capture` |
-| `date` | Date of the last update and publication. Format `dd-mm-yyyy`. Use the date supplied with the task; otherwise use the current date. This is the only place where a date is not written in American format. | `31-12-2025` |
-| `description` | One short phrase or sentence stating what the article is about. End with a period. | `How to request external functionality and events that are currently missing.` |
-| `id` | `[PREFIX]-###` from the table in 1.3. | `CB-123` |
-| `lang` | Two-letter language code. Write `en` for every English article. | `en` |
+| `title` | Same text as the article title heading, in sentence case. Exception: you may append "in [solution name]" to the metadata title. Exception: if the topic applies to several solutions, include the solution name in the title. | `Enhanced line recognition in Document Capture`; `Requesting events and external functions in Continia Expense Management` |
+| `date` | Date the article was last updated and published. Format `dd-mm-yyyy`. This is the only place a date is not written month-day-year. | `31-12-2025` |
+| `description` | A few words stating what the article is about. | `How to request external functionality and events that are currently missing.` |
+| `id` | The article ID: `[PREFIX]-###` (see 1.3). | `CB-123` |
+| `lang` | Two-letter language code: `en` English, `da` Danish, `de` German. | `en` |
 
-Language codes: Danish `da`, English `en`, German `de`.
+Title and description exemption: the "full product name on first mention" rule (section 9.2) does not apply to `title` or `description`. Add "Continia" before a solution name in a title only when the title has enough space.
 
-<!-- GAP: the human guide defines no description pattern per article type; only the example "How to request ..." is given (procedural-style). Use the generic description rule above for every type -->
+### 1.3 IDs and product prefixes
 
-### 1.3 Article IDs and product prefixes
+- Give every article an ID in the form `[PREFIX]-###`.
+- IDs are sequential per product: DO-145 follows DO-144, and EM-75 is followed by EM-76.
+- IDs generate permalinks from Docs, Business Central, Learn, and other sites.
+- Do not invent an ID. Use the ID supplied in the task input.
+<!-- GAP: the human guide says the next ID is looked up in an Article IDs spreadsheet but does not say how the agent obtains it -->
 
-- Every article has an ID in its meta block. IDs generate permalinks to the article from Docs, Business Central, Learn, and other channels.
-- IDs are sequential per product: the next ID is the previous ID plus one (DO-145 follows DO-144; EM-76 follows EM-75).
-- Do not invent an ID. Use the ID supplied with the task.
-
-<!-- GAP: the human guide assigns IDs from an Article IDs spreadsheet that the agent cannot access and defines no fallback when no ID is supplied; flag a missing ID to a human instead of guessing -->
-
-| Product | 1st-mention name | ID prefix | Permalink solution code |
+| Product | ID prefix | Permalink solution code | Example ID |
 |---|---|---|---|
-| Document Capture | Continia Document Capture | `DC` | `dc` |
-| Expense Management | Continia Expense Management | `EM` | `em` |
-| Continia Banking | Continia Banking | `CB` | `cb` |
-| Continia Finance | Continia Finance | `CF` | not specified |
-| Document Output | Continia Document Output | `DO` | `do` |
-| Payment Management | Continia Payment Management | `PM` | `pm` |
-| OPplus | Continia OPplus | `COPP` | `copp` |
-| Collection Management | Continia Collection Management | `CM` | `cm` |
-| Continia Delivery Network | Continia Delivery Network | not specified | not specified |
+| Continia Document Capture | DC | dc | DC-262 |
+| Continia Expense Management | EM | em | EM-262 |
+| Continia Banking | CB | cb | CB-123 |
+| Continia Finance | CF | <!-- GAP: no permalink solution code or example given for CF --> | CF-### |
+| Continia Document Output | DO | do | DO-262 |
+| Continia Payment Management | PM | pm | PM-38 |
+| Continia OPplus | copp | copp | copp-501 |
+| Continia Collection Management | CM | cm | CM-1 |
 
-<!-- GAP: the human guide lists a CF article-ID sheet but gives no CF permalink code, and gives no ID prefix or permalink code for Continia Delivery Network; the COPP prefix is inferred from the permalink example copp-501 -->
-
-Permalink syntax is in section 7.4.
+Permalink syntax is in section 7.5.
 
 ---
 
-## 2. Choosing the article type and template
+## 2. Choosing the article type and its template
 
-Scope: write the types below. Changelog articles follow a separate changelog style guide.
+### 2.1 Article type selection
 
-### 2.1 Type selection
+Choose exactly one type per article.
 
 | Situation | Article type | Title pattern | Example title |
 |---|---|---|---|
-| The reader performs one task or reaches one business goal | Procedural | Gerund (-ing verb) + object | Adding a payment service provider |
-| The reader needs background, the why, core principles, or a mental model before procedures | Conceptual | Gerund, preferably "Understanding [concept]" or "Working with [objects]" | Working with payment service providers; Understanding Continia Core |
-| A folder is complex enough to need orientation and introduction | Overview (a conceptual article, topmost in the folder) | Name of the folder or an alternative. Never contain the word "Overview". ToC entry name: `Overview`. | Setting up [solution name] |
-| The content is a list of functions, properties, definitions, permissions, or specifications | Reference | Starts with a noun | Billing, consumption, and transactions; Release plan for [solution name] |
-| The reader performs several related tasks that depend on each other and together reach one broader goal | Walkthrough | `Walkthrough: [task in gerund form]` | Walkthrough: Setting up a new approval workflow |
-| A question is asked frequently and has a short answer | FAQ | See the GAP in 2.6 | — |
-| Tasks are related but not dependent on each other | Procedural article with multiple procedure headings (not a walkthrough) | Gerund + object | — |
-| A question is complex | Dedicated article of the matching type (not an FAQ entry) | Per that type | — |
+| Reader must perform a task or reach a business goal. | Procedural | Verb in the `-ing` form + object. | Adding a payment service provider |
+| Reader needs background, principles, and the "why" before procedures. | Conceptual | `-ing` form, typically "Working with …" or "Understanding …". | Working with payment service providers; Understanding Continia Core |
+| Topmost article of a folder whose content is complex enough to need orientation. | Overview (a conceptual article) | The folder's name or an alternative. Never the word "Overview". The ToC entry name is "Overview". | Setting up [solution name] |
+| Reader needs facts, specifications, definitions, or lists of functions/properties/fields. | Reference | Starts with a noun. | Billing, consumption, and transactions |
+| Several dependent tasks together achieve one broader goal. | Walkthrough | `Walkthrough: ` + task in gerund form. | Walkthrough: Setting up a new approval workflow |
+| A frequently asked question needs a detailed answer and the answer is easy to give. | FAQ | <!-- GAP: the human guide gives no FAQ title pattern --> | — |
 
-<!-- CONFLICT: human guide gives the identical title pattern ("starts with a verb in the 'ing' form") for procedural and conceptual articles; resolved by distinguishing them with the verb: task verbs for procedural, "Understanding"/"Working with" for conceptual — human review needed -->
+Disambiguation:
 
-Overview rules:
+| If | Then |
+|---|---|
+| Tasks are related but not dependent on each other. | Write one procedural article with multiple task headings. Do not write a walkthrough. |
+| The folder holds a single standalone concept. | Do not write an Overview article. |
+| The FAQ answer is intricate. | Write a dedicated main article and link the FAQ question to it. |
 
-- Do not create an overview for a standalone, single-concept folder.
-- Create an overview only when the folder content is complex enough to need orientation.
-- Do not add a table that links to every article in the folder. Describe core concepts, capabilities, and features, and link to the dedicated article for each.
-- ✅ Title `Setting up Continia Banking` ❌ Title `Continia Banking overview`
+Walkthrough article vs. StoryLane walkthrough: a Walkthrough article is a text article. A StoryLane walkthrough is an embedded interactive demo (section 11.3). Do not confuse them.
 
-### 2.2 Procedural template
+Never pre-announce: if a feature has not been developed or released, do not mention it. Exception: a roadmap/release plan article.
 
-````markdown
-# [filename-in-lowercase-with-hyphens]
+### 2.2 Procedural article
+
+Title pattern: `[Verb-ing] [object]`. Description pattern: `How to [task in a few words].`
+
+Rules: see section 4. Introduce the goal first, then give the procedure.
+
+````
+# [filename-slug]
 
 ```meta
-title: [Gerund + object]
+title: [Verb-ing] [object]
 date: [dd-mm-yyyy]
-description: How to [verb] [object].
+description: How to [task in a few words].
 id: [PREFIX]-###
 lang: en
 ```
 
-## [Gerund + object]
+## [Verb-ing] [object]
 
-[Introduction: the goal of the article and the key learning points.]
+[Introduction: context and goal. What the reader can use this for and why it matters. Include the key learning points.]
 
 ### To [verb] [object]
 
-[Context paragraph: what the task is, when and why the reader does it.]
-
-To [verb] [specific object]:
+To [verb] [object, worded differently from the heading]:
 
 1. Search (<i class="fa-magnifying-glass">:magnifying-glass:</i>) for and select **[Page name]**.
-2. On the **[Page name]** page, in the **[Field name]** field, [enter/select] [value].
-3. Click **[Button name]**.
+2. In the **[Dialog name]** dialog box, in the **[Field name]** field, [enter/select] [value].
+3. Click **[Button]**.
 
 ### Related information
 
-[Links to related articles.]
+[Links. See section 7.]
 ````
-
-Rules for this type:
-
-- Place a context paragraph before the steps. People skip sections, so the context paragraph carries the goal.
-- Write the introductory sentence as `To [verb] [object]:` ending with a colon.
-- Do not copy the heading wording into the introductory sentence; rephrase it.
-- Steps follow the rules in section 4.
-- Describe what the reader can use the functionality for through a procedure, not through a list of features.
-
 <!-- GAP: no verbatim example available — supply from corpus -->
 
-<!-- GAP: the human guide mentions a Related information section at the end of articles but defines no heading level or content format for it; the template uses h3 -->
+### 2.3 Conceptual article
 
-### 2.3 Conceptual template
+Title pattern: `-ing` form (for example, "Working with [x]", "Understanding [x]"). Description pattern: a few words stating what the concept is.
 
-````markdown
-# [filename-in-lowercase-with-hyphens]
+Rules:
+
+- Explain why the reader might find the functionality useful.
+- Provide the theoretical background, core principles, and mental models needed before any procedure.
+- Add an example or scenario when the concept is too complex to describe without one (section 3).
+
+````
+# [filename-slug]
 
 ```meta
-title: [Gerund, e.g. Understanding / Working with + concept]
+title: [Working with / Understanding] [concept]
 date: [dd-mm-yyyy]
-description: [A few words on the concept covered.]
+description: [What the concept is, in a few words.]
 id: [PREFIX]-###
 lang: en
 ```
 
-## [Gerund, e.g. Understanding / Working with + concept]
+## [Working with / Understanding] [concept]
 
-[Introduction: what the concept is and why the reader finds it useful.]
+[What the concept is and why it is useful.]
 
-### [Core principle or mental model]
+### [Core principle or building block]
 
-[Theoretical background, core principles, mental models.]
+[Explanation. Link to the procedural article instead of repeating its steps.]
 
-### Related information
-
-[Links to the procedural articles that apply the concept.]
+For more information, see [article title].
 ````
-
-Rules for this type:
-
-- Explain why the functionality is useful and give the theoretical background before any procedure.
-- Link to procedures instead of repeating them.
-- Add an example or scenario when the concept is too complex to explain without one (section 3.3).
-
 <!-- GAP: no verbatim example available — supply from corpus -->
 
-### 2.4 Overview template
+### 2.4 Overview article
 
-````markdown
-# [filename-in-lowercase-with-hyphens]
+An Overview is a conceptual article and the topmost article of a folder.
+
+Rules:
+
+- Write one only when the folder's content is complex enough to need orientation. Skip it for standalone, single-concept folders.
+- ToC entry name: `Overview`.
+- Title: the folder's name or an alternative, for example "Setting up [solution name]". Never include the word "Overview".
+- Content: core concepts, capabilities, and feature descriptions, each linking to the dedicated article. Do not add a table that links to every article in the folder. Example of a title: "Continia Banking Import".
+
+````
+# [filename-slug]
 
 ```meta
-title: [Folder name or alternative; never contains "Overview"]
+title: [Folder name or alternative]
 date: [dd-mm-yyyy]
-description: [A few words on what the folder covers.]
+description: [What the folder's content covers, in a few words.]
 id: [PREFIX]-###
 lang: en
 ```
 
-## [Folder name or alternative, e.g. Setting up [solution name]]
+## [Folder name or alternative]
 
-[Introduction: orientation for the folder.]
+[Orientation: what this area is and who uses it.]
 
 ### [Core concept or capability]
 
-[Short description. For more information, see [Article title].]
+[Short description.] For more information, see [article title].
 ````
-
-Rules for this type:
-
-- The ToC entry for this article is `Overview`.
-- Describe each core concept, capability, and feature in a short paragraph that links to its dedicated article.
-
 <!-- GAP: no verbatim example available — supply from corpus -->
 
-### 2.5 Reference template
+### 2.5 Reference article
 
-````markdown
-# [filename-in-lowercase-with-hyphens]
+Title pattern: starts with a noun. Examples: "Release plan", "The Payment Management fields on the Vendor Card", "Continia Finance permissions".
+
+Rules:
+
+- Present detailed facts or specifications as a table or bulleted list (section 8.1).
+- Introduce a table with a sentence such as "The following table describes (...)".
+
+````
+# [filename-slug]
 
 ```meta
-title: [Noun-led title]
+title: [Noun phrase]
 date: [dd-mm-yyyy]
-description: [A few words on what the reference lists.]
+description: [What the reference lists, in a few words.]
 id: [PREFIX]-###
 lang: en
 ```
 
-## [Noun-led title]
+## [Noun phrase]
 
-The following table describes [subject].
+The following table describes [what the table lists].
 
-| [Column] | [Column] | [Column] |
-|---|---|---|
-| [value] | [value] | [value] |
+| **[Column 1]** | **[Column 2]** |
+|---|---|
+| [Item] | [Description] |
 ````
-
-Release plan variant:
-
-````markdown
-## Release plan for [solution name]
-
-* [Noun or -ing phrase describing the update]
-* [Noun or -ing phrase describing a released feature]
-
-  To learn more about the [feature name] feature, see [Article title].
-````
-
-Rules for this type:
-
-- Present detailed facts or specifications as a table or bulleted list.
-- In a release plan, describe each update with a noun phrase or an -ing phrase, never a full sentence, so the text does not become outdated. ✅ `Support for direct communication with Eika` ✅ `Displaying embedded PDF files in the Document Viewer`
-- For every released feature, add the link to the article that describes it as the last line of that feature's text. ✅ `To learn more about the Payment Approval feature, see Setting up payment approval.`
-- Do not use the release-plan variant for changelogs; changelogs follow their own guide.
-
 <!-- GAP: no verbatim example available — supply from corpus -->
 
-### 2.6 FAQ template
+Release plan variant ("Release plan for [solution name]"):
 
-````markdown
-# [filename-in-lowercase-with-hyphens]
+- Describe each update with a noun phrase or an `-ing` form so the sentence cannot become outdated. Examples: "Support for direct communication with Eika"; "Displaying embedded PDF files in the Document Viewer".
+- For every feature that is released, link to the article that describes it. Make the link the last line of the body text: "To learn more about the Payment Approval feature, see Setting up payment approval."
+
+### 2.6 Walkthrough article
+
+Title pattern: `Walkthrough: [task in gerund form]`. Use a walkthrough only when the tasks are sequential and contribute to one broader goal (for example, setting up a feature, configuring an integration, completing an onboarding flow).
+
+Rules:
+
+- Open with a short introduction that briefly outlines the included procedures and states what the customer will achieve and why it matters. Put scenario context in this introduction.
+- List each procedure (task topic) as a bullet, in the order it appears.
+- Give each task a heading, an introduction (what the task is and why it is needed), and numbered steps with one action per step.
+- Optionally add scenario examples after relevant steps. Keep them separate from the numbered instructions.
+- Use the walkthrough when the reader needs end-to-end understanding, steps depend on each other, or you want to show the why behind each step.
+
+If the walkthrough has five or more procedures:
+
+| Situation | Use |
+|---|---|
+| Default. | Group the procedures under subheadings. |
+| The groups can each stand as a complete goal. | Break the content into multiple walkthroughs that reference each other. |
+| Some procedures do not depend on the rest. | Convert them to standalone topics and link to them from a "Related tasks" section. |
+
+````
+# [filename-slug]
 
 ```meta
-title: [Theme of the questions] FAQ
+title: Walkthrough: [Task in gerund form]
 date: [dd-mm-yyyy]
-description: [A few words on the questions covered.]
+description: [What the customer accomplishes, in a few words.]
 id: [PREFIX]-###
 lang: en
 ```
 
-## [Theme of the questions] FAQ
+## Walkthrough: [Task in gerund form]
 
-### [Question]
+[Short introduction: what the procedures cover, what the customer achieves, and why it matters. Scenario context goes here.]
 
-[Concise answer. For more information, see [Article title].]
-````
+The walkthrough includes the following procedures:
 
-Rules for this type:
+* [Task 1 topic]
+* [Task 2 topic]
 
-- Include a question only when it is asked frequently and its answer is short. For a complex question, write a dedicated article.
-- Group questions by theme and position the FAQ article last in its folder.
-- Keep every answer concise and link each question to the main article that holds the detail. If no article covers the question, write the answer without a link.
-- Do not use an FAQ as a substitute for main articles.
-- Answer errors that customers cause by their own actions. Do not document error messages caused by bugs.
-- When editing an FAQ, remove outdated answers.
-- Place the Troubleshooting and FAQs folders under the Getting Started section.
-- Reference FAQ articles: https://learn.microsoft.com/en-us/dynamics365/business-central/ui-search-filter-faq (Microsoft); https://staging-docs.continia.com/en-us/continia-payment-management/business-functionality/reconciling-bank-accounts/reconciliation-faq (PM); https://staging-docs.continia.com/en-us/continia-payment-management/getting-started/troubleshooting-and-faq/faq (PM).
-
-<!-- GAP: the human guide gives no FAQ title pattern or question-heading format; the title "[Theme] FAQ" is inferred from published filenames such as reconciliation-faq, and the h3-per-question format is a placeholder — confirm -->
-
-<!-- GAP: no verbatim example available — supply from corpus -->
-
-### 2.7 Walkthrough template
-
-````markdown
-# [filename-in-lowercase-with-hyphens]
-
-```meta
-title: Walkthrough: [task in gerund form]
-date: [dd-mm-yyyy]
-description: [A few words on the overall process.]
-id: [PREFIX]-###
-lang: en
-```
-
-## Walkthrough: [task in gerund form]
-
-[Short introduction: what the included procedures cover, what the reader achieves, and why it matters.]
-
-* [Procedure 1 task topic]
-* [Procedure 2 task topic]
-* [Procedure 3 task topic]
-
-### [Task title for procedure 1]
+### To [verb] [object of task 1]
 
 [Introduction: what the task is and why it is needed.]
 
@@ -354,64 +319,80 @@ To [verb] [object]:
 
 1. [One action.]
 2. [One action.]
-
-### [Task title for procedure 2]
-
-[...]
 ````
+<!-- GAP: no verbatim example available — supply from corpus -->
 
-Rules for this type:
+### 2.7 FAQ article
 
-- Use a walkthrough only when the tasks are sequential and contribute to one broader goal. If the tasks are related but independent, write a procedural article with multiple headings.
-- Use a walkthrough when the reader needs an end-to-end understanding, multiple steps depend on one another, or the why behind each step reinforces learning.
-- List each procedure as a bullet in the order it appears.
-- Give each task a heading, an introduction (what and why), and numbered steps, each describing one action.
-- Put scenario context in the introduction. Optionally add examples after relevant steps. Keep scenario context separate from the procedural instructions.
-- With five or more procedures, apply one of the options below.
+An FAQ article answers a frequently asked question in detail.
 
-| Option | Use when |
-|---|---|
-| Group procedures under subheadings (default) | The task does not specify another option |
-| Break the content into multiple walkthroughs that reference each other | The procedures form distinct phases |
-| Convert some procedures into standalone topics and link to them from a `Related tasks` section | The procedures can stand alone |
+Rules:
 
+- Write an FAQ only when the question is frequent and the answer is easy to give. If the answer is intricate, write a dedicated main article.
+- When editing an existing FAQ, remove outdated information.
+- Group questions by theme. Give each question a concise answer plus links to the relevant main articles.
+- Position the FAQ article as the last article in its dedicated folder.
+- Place the **Troubleshooting** and **FAQs** folders under the **Getting Started** section.
+- Write fewer FAQ articles than main articles.
+- Include in the FAQ errors caused by customer actions. Do not include errors caused by bugs; bugs are reported through the existing support channels.
+- Link each question to an existing article. If no article exists, do not invent a link.
+
+````
+# [filename-slug]
+
+```meta
+title: [FAQ title]
+date: [dd-mm-yyyy]
+description: [What questions the FAQ answers, in a few words.]
+id: [PREFIX]-###
+lang: en
+```
+
+## [FAQ title]
+
+### [Theme]
+
+#### [Question]
+
+[Concise answer.] For more information, see [article title].
+````
 <!-- GAP: no verbatim example available — supply from corpus -->
 
 ---
 
-## 3. Writing introductions
+## 3. Writing introductions, examples, and scenarios
 
-### 3.1 Required content
+### 3.1 Introductions
 
-- State the goal of the article and the key learning points before the first procedure.
-- Procedural: add the context paragraph (what the task is, when and why the reader does it) before the steps.
-- Conceptual: state why the reader finds the functionality useful.
-- Walkthrough: outline the included procedures and state what the reader achieves and why it matters.
-- Write for readers who are not native English speakers. Use plain, direct sentences. Do not use flowery language.
-- Remove any adverb, adjective, or section that the text is clear without.
-
-### 3.2 Content limits
-
-- Never pre-announce. Do not mention a feature that is not yet developed or released. Exception: roadmap articles (such as a release plan).
-- Link to an existing article instead of repeating its content (section 7).
-
-### 3.3 Examples and scenarios
-
-Use an example or a scenario when a concept is too complex to describe without one.
-
-| Element | Scope | Use it to | Example |
-|---|---|---|---|
-| Example | Narrow; one task or procedure | Illustrate how to use a specific feature or function | `Occasionally, you may need to cancel all or part of an invoice that has already been issued. For example, a customer returned an item, or you made a mistake on the invoice.` |
-| Scenario | Broad; end to end; may involve several steps, features, or user roles | Show how a customer reaches a broader goal | Titles such as `Advanced approval scenarios`, `Four-eye approval scenarios` |
-
-### 3.4 Continia Learn
-
-- When a Learn lesson or module covers the topic, link to it from the article.
-- Write the Learn link as an in-sentence, descriptive link. Do not add it under Related information.
+- State the goal of the article and the key learning points before any procedure.
+- Before each procedure, add an introduction that states the context and goal. Readers skip sections, so the context must not live only in the article intro.
+- When describing product functionality, write a procedure that shows what the reader can use the functionality for. Do not only list product features.
 
 **Example:**
 
-```markdown
+```
+You can specify how to import bank account statements on the bank account card. Indicating whether to import for reconciliation and when to start the reconciliation determines how the statement is imported and handled in the Job Queue.
+
+To select the bank account statement import method:
+```
+
+### 3.2 Examples vs. scenarios vs. Learn
+
+| Situation | Use | Notes |
+|---|---|---|
+| A concept is too complex to describe without illustration, and the illustration is narrow (one task or procedure). | Example | Introduce with "For example," or "E.g.:" patterns (section 10). |
+| A realistic, end-to-end use case spans multiple steps, features, or user roles. | Scenario | Titles look like "Advanced approval scenarios", "Four-eye approval scenarios". |
+| The topic is covered in Continia Learn. | In-sentence descriptive link to the Learn **module** | Do not link to a lesson (lesson URLs change). Do not add Learn links under **Related information**. |
+
+**Example (Example):**
+
+```
+You can differentiate the posting of your expense type based on expense user, expense user group, or country (for example, if applying a different VAT or sales tax for specific countries).
+```
+
+**Example (Learn link):**
+
+```
 For more information on this, including a practical scenario, see the [Continia Learn](https://learn.continia.com/) unit on [delegating expense user tasks](https://learn.continia.com/module/set-up-users-in-EM/delegate-expense-user-tasks).
 ```
 
@@ -419,24 +400,33 @@ For more information on this, including a practical scenario, see the [Continia 
 
 ## 4. Writing procedures
 
-For edge cases, see [Writing step-by-step instructions](https://learn.microsoft.com/en-us/style-guide/procedures-instructions/writing-step-by-step-instructions) (Microsoft article).
+### 4.1 Rules
 
-| Rule | Do | Do not |
-|---|---|---|
-| Step list form | Number every step list. | Do not use bullets for multi-step procedures. |
-| Step count | Limit a procedure to nine steps. If the task needs more, split it into consecutive procedures, each with its own `To [verb] [object]` heading. | Do not write a procedure of ten or more steps. |
-| One step only | Write a single bullet. | Do not write a numbered list of one item. |
-| One action per step | Describe one action in each step. | Do not combine several actions with "and then". |
-| Introductory sentence | Start with `To` + infinitive, end with a colon, and differ in wording from the heading. | Do not copy the heading text. |
-| Location | Name where the reader is in the UI before the action: container, then element, then verb. | Do not give only the object ("Select the PSP agreement."). |
-| Menu paths | Abbreviate simple sequences with right-angle brackets, a space before and after each bracket, brackets not bold. | Do not bold the brackets. Do not use brackets for folder-structure paths. |
-| Starting at a page | Use the Search pattern (section 10). | Do not describe navigation in another phrasing. |
+1. Open each procedure with an introductory sentence that starts with "To" plus an infinitive and ends with a colon. Do not copy the heading text.
+2. Use a numbered list. Write at most nine steps per procedure. If there is only one step, use a single bullet instead of a numbered list.
+3. Write one action per step.
+4. Tell the reader where they are in the UI. Name the location of the field, not only the action (section 5.3).
+5. Start the first step with the Search pattern when the procedure begins in a Business Central page or list (section 10.1).
+6. Abbreviate simple sequences with right-angle brackets: put a space before and after each bracket, and do not bold the brackets. Example: Click **Accounts** > **Other accounts** > **Add an account**.
+7. Do not use brackets for a path in a folder structure.
+8. Do not copy the heading as the intro sentence.
 
-✅ `In the **Import Payments** dialog box, in the **PSP Agreement** field, select the PSP agreement you want to import payments for.`
-❌ `Select the PSP agreement you want to import payments for.`
+| ✅ Correct | ❌ Incorrect |
+|---|---|
+| Heading: `To select the bank account statement import method` / Intro: `To select the bank account statement import method:` is allowed only when reworded, for example `To choose how bank statements are imported:` | Intro identical to the heading |
+| `Click **Accounts** > **Other accounts** > **Add an account**.` | `Click **Accounts** **>** **Other accounts**.` (bold brackets) |
+| `On the action bar, click **Process** > **Import**.` | `Click on Process, then on Import.` |
 
-✅ `Click **Accounts** > **Other accounts** > **Add an account**.`
-❌ `Click **Accounts** **>** **Other accounts** **>** **Add an account**.`
+### 4.2 Provide the path
+
+Describe where the field is. State the container first, then the field.
+
+**Example:**
+
+```
+On the **Import Payments** dialog, in the **PSP Agreement** field, select the PSP agreement you want to import payments for.
+```
+<!-- CONFLICT: the human guide's own example writes "On the Import Payments dialog" but its in/on rule and another example use "in the Save As dialog box"; the in/on table in section 5.3 uses "in" for dialog boxes. Human review needed. -->
 
 ---
 
@@ -444,77 +434,58 @@ For edge cases, see [Writing step-by-step instructions](https://learn.microsoft.
 
 ### 5.1 What gets bold
 
-| Element | Format | ✅ Example | ❌ Example |
-|---|---|---|---|
-| Name of a page, list, card, dialog, FastTab, field, box, button, cue, action, menu item, or option | Bold the exact UI caption | `**Document Capture Setup**`, `**Posting Reconciliation Job Queue Setup**`, `**Expense Reminder Code**` | `Document Capture Setup` |
-| The terms From and To when they name a UI element | Bold | `In the **From** field.` | `In the From field.` |
-| Generic element-type words: FastTab, FactBox, document journal, document card, page, card, window, dialog box, dropdown menu, toolbar, action bar | Plain text | `on the **Posting** FastTab` | `on the **Posting FastTab**` |
-| UI caption written in all caps in the UI | Sentence case, bold. Do not write in all caps. | `**Document categories**` | `**DOCUMENT CATEGORIES**` |
-| Codes | Keep all caps and bold | `Click the **PURCHASE** code.`, `EMPL-RECON` | `Click the **Purchase** code.` |
-| Keyboard keys | `<kbd>` tags, not bold | `<kbd>Enter</kbd>`, `<kbd>Ctrl</kbd>` | `**Enter**` |
+| Element | Format | Example |
+|---|---|---|
+| Named UI element (page, list, card, window, dialog, field, button, option, cue, toggle, FastTab name) | Bold, spelled exactly as in the UI. | `**Document Capture Setup**`, `**Posting Reconciliation Job Queue Setup**`, `**Expense Reminder Code**` |
+| Generic element type words that are not unique names (FactBox, FastTab, document journal, document card, card, page, window, dialog box, toolbar, dropdown menu, action bar, action menu) | Plain text. | `on the **General** FastTab`; `the document card` |
+| The words **From** and **To** referring to a UI element | Bold. | `In the **From** field.` |
+| UI text that appears in all caps in the UI | Bold, written in sentence style. Do not write in all caps. | UI "DOCUMENT CAPTURE SETUP" → `**Document capture setup**` |
+| Codes (for example, EMPL-RECON, PURCHASE) | Keep the caps. This is the exception to the all-caps rule. Bold when referring to the UI value. | `Click the **PURCHASE** code.` |
+| Keyboard keys | `<kbd>` tags. | `Press <kbd>Enter</kbd>.` |
+| Menu-path separators | `>` with a space on each side, not bold. | `**A** > **B** > **C**` |
+| Solution and module names | Plain text. | Continia Document Capture |
+| Icons | HTML icon tag (section 5.4). | `<i class="fa-gear">:gear:</i>` |
 
-<!-- CONFLICT: human guide says "use sentence case" for UI elements but its own examples (Document Capture Setup, Expense Reminder Code) are title case matching the UI; resolved as: reproduce the UI capitalization exactly, and convert to sentence style only when the UI caption is all caps — human review needed -->
+<!-- CONFLICT: the human guide says "use sentence case" for UI elements but its examples (Document Capture Setup, Posting Reconciliation Job Queue Setup) are title case, and it also says "Follow the UI". Resolved as: copy the UI capitalization exactly; convert to sentence style only when the UI is all caps. Human review needed. -->
 
-When a UI element has no tooltip or an unclear tooltip, describe the element in the article and add an example.
+If a feature lacks tooltips, or its tooltips are unclear, describe the UI element and add an example.
 
 ### 5.2 Interaction verbs
 
-| Situation | Verb | Example |
+| Situation | Use | Example |
 |---|---|---|
-| Button, link, or single UI element with a mouse or trackpad (default) | click | `Click **OK**.` `Click **Apply**.` |
-| Same, on a mobile device with touch or stylus (Continia Expense Mobile App steps) | tap | `Tap **Settings**.` `Tap **Notifications** to view updates.` |
-| Pick from a list, menu, or group of options | select | `Select **Open in new tab**.` `Select a preset.` |
-| Decide between alternatives | choose | `Choose your installation method.` |
-| Type a value into a field or box | enter | `In the search box, enter ...` |
-| Toggle | enable / disable | `To keep all applied filters, enable the **Pass all filters** toggle.` |
-| Checkbox | select / clear | `Select the **[Name]** checkbox.` `Clear the **[Name]** checkbox.` |
-
-Rules:
-
-- Never use "toggle" as a verb. ✅ `Enable the **Pass all filters** toggle.` ❌ `Toggle **Pass all filters**.`
-- Write "checkbox" as one word. Never write check, tick, uncheck, or deselect for checkboxes.
-- Expense Management: the human guide names Expense Management as the exception to "click" because most of its users work in the mobile app. Use "tap" for Continia Expense Mobile App steps and "click" for desktop and Business Central steps.
-
-<!-- CONFLICT: human guide states the "tap" exception for "Expense Management" as a whole product, without distinguishing mobile-app steps from Business Central desktop steps; resolved as tap for mobile-app steps only — human review needed -->
+| Press a button, link, or single UI element with a mouse or trackpad (default). | click | `Click **OK**`; `Click **Apply**` |
+| Interact by touch or stylus on mobile. This applies to Expense Management mobile-app docs. | tap | `Tap **Settings**`; `Tap **Notifications** to view updates` |
+| Pick from a list, menu, or group of options. | select | `Select **Open in new tab**`; `Select a preset` |
+| The user must decide between alternatives. | choose | `Choose your installation method.` |
+| Type data into a field. | enter | `In the search box, enter …` |
+| Switch a toggle on or off. | enable / disable + the toggle name. Never use "toggle" as a verb. | `To keep all applied filters, enable the **Pass all filters** toggle.` |
+| Mark or unmark a checkbox. | select / clear. Never "check", "tick", "deselect". Write "checkbox" as one word. | `Select the **Post immediately** checkbox.` |
 
 ### 5.3 Prepositions for UI containers
 
 | Container | Preposition | Example |
 |---|---|---|
-| FastTab | on | `on the **General** FastTab` |
-| Page | on | `on the **[Name]** page` |
-| Card | on | `on the **[Name]** card` |
-| Action bar | on | `On the action bar, click ...` |
-| Toolbar | on | `on the **Standard** toolbar` |
-| Tab, taskbar, ruler, desktop, network, hardware platform, the Web | on | `on the **Stop position** tab` |
-| Window | in | `In the **[Name]** window` |
-| Dialog box | in | `in the **Save As** dialog box` |
-| Field or box that takes data | in | `In the **Deployment script name** box, enter a name for this script.` |
-| Dropdown menu | in | `in the **[Name]** dropdown menu` |
-| Action menu | in | `in the **[Name]** action menu` |
-| FactBox, FactBox pane | in | `in the **[Name]** FactBox` |
-| Cue, cue group, action tiles | in | `in the **[Name]** cue group` |
+| FastTab, tab, toolbar, action bar, taskbar, ruler, desktop, network, hardware platform, the Web, page, card | on | `on the **General** FastTab`; `on the **Standard** toolbar` |
+| Field or box that requires entering data | in | `In the search box, enter …` |
+| Dialog box, window, dropdown menu, action menu, FactBox, FactBox pane, cue / cue group / action tiles | in | `in the **Save As** dialog box`; `in the **Document Type** dropdown menu` |
 
-<!-- CONFLICT: human guide says "on" goes with menus, but its element table assigns "in" to the action menu and the standard phrases use "in the dropdown menu"; resolved by the specific rows above (action menu and dropdown menu use "in") — human review needed -->
+<!-- CONFLICT: the human guide's general rule lists "menus" under "on", but its Business Central element table gives "in" for action menu and its standard phrases use "in the … dropdown menu". Resolved as "in" for menus. Human review needed. -->
 
-<!-- CONFLICT: human guide's procedure example writes "On the Import Payments dialog" but its in/on rule and standard phrases place dialogs and windows under "in"; resolved as "in the [Name] dialog box" — human review needed -->
+Business Central element names:
 
-### 5.4 Business Central element names
+| Name | Description | Preposition |
+|---|---|---|
+| FastTab | A section on a task page that can be collapsed and expanded. | on |
+| FactBox pane | The section that appears when users click the i at the top right corner of a page. | in |
+| FactBox | An individual element in the FactBox pane, with a grey background. | in |
+| Cue / Cue group / Action tiles | The elements on the Role Center page. | in |
+| action bar | The section directly below the page/card title, where the action menus are. | on |
+| action menu | An individual menu within the action bar. | in |
 
-Spell and case these names exactly as shown.
+### 5.4 Icons and keyboard keys
 
-| Name | Definition | Preposition | Microsoft reference |
-|---|---|---|---|
-| FastTab | A section on a task page that collapses and expands. | on | https://docs.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-arranging-fields-on-fasttab |
-| FactBox pane | The section that appears when users click the i at the top right corner of a page. | in | — |
-| FactBox | An individual element in the FactBox pane with the grey background color. | in | https://docs.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-adding-a-factbox-to-page |
-| Cue / Cue group / Action tiles | The elements on the Role Center page. | in | https://docs.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-cues-action-tiles |
-| action bar | The section directly below the page or card title, where the action menus are. | on | https://docs.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-actions-overview |
-| action menu | An individual menu within the action bar. | in | — |
-
-### 5.5 Icons
-
-Insert icons inline with these codes:
+Insert icons with these inline HTML codes:
 
 | Icon | Code |
 |---|---|
@@ -523,172 +494,169 @@ Insert icons inline with these codes:
 | Settings | `<i class="fa-gear">:gear:</i>` |
 | Three-dot menu (vertical ellipsis, kebab menu) | `<i class="fa-ellipsis-vertical">:ellipsis-vertical:</i>` |
 | Three-dot menu (horizontal ellipsis, meatballs menu) | `<i class="fa-ellipsis">:ellipsis:</i>` |
-| X mark | `<i class="fa-xmark">:xmark:</i>` |
+| X mark (cross) | `<i class="fa-xmark">:xmark:</i>` |
 | Back button | `<i class="fa-arrow-left">:arrow-left:</i>` |
 | Menu (burger menu) | `<i class="fa-bars">:bars:</i>` |
 
-Parenthesis rule:
+Parentheses rule:
 
-- Put the icon in parentheses when the icon is not the direct object of the instruction. ✅ `Search (<i class="fa-magnifying-glass">:magnifying-glass:</i>) for and select **Continia Solution Management**.`
-- Do not use parentheses when the instruction acts on the icon directly. ✅ `Click <i class="fa-ellipsis-vertical">:ellipsis-vertical:</i> > **Edit** to open the template card.`
+- When the sentence does not refer to the icon directly, put the icon in parentheses. Example: `Search (<i class="fa-magnifying-glass">:magnifying-glass:</i>) for and select **Continia Solution Management**.`
+- When the sentence refers to the icon directly, do not use parentheses. Example: `Click <i class="fa-ellipsis-vertical">:ellipsis-vertical:</i> > **Edit** to open the template card.`
 
 ---
 
 ## 6. Callouts
 
-### 6.1 Type selection and syntax
+### 6.1 Callout type selection
 
-| Type | Syntax style | Color (light/dark) | Use when |
-|---|---|---|---|
-| Info (also called Note) | `info` | Purple | The information is something users must take into account, even when skimming. |
-| Important (also called Danger) | `danger` | Blue | The information is crucial for users to succeed. |
-| Warning | `warning` | Yellow | The content is critical and demands immediate attention because of potential risks. |
-| Success (also called Tip) | `success` | Green | The information is optional and helps the user be more successful. |
+| Type (alias) | Use when | Syntax |
+|---|---|---|
+| `info` (Note) | The user must take the information into account, even when skimming. | `{% hint style="info" %}` … `{% endhint %}` |
+| `danger` (Important) | The information is crucial for the user to succeed. | `{% hint style="danger" %}` … `{% endhint %}` |
+| `warning` | The content is critical and demands immediate attention because of potential risks. | `{% hint style="warning" %}` … `{% endhint %}` |
+| `success` (Tip) | The information is optional and helps the user be more successful. | `{% hint style="success" %}` … `{% endhint %}` |
 
 **Example:**
 
-````markdown
+```
 {% hint style="info" %}
-Text of the callout.
+Lorem ipsum dolor sit amet.
 {% endhint %}
-````
+```
 
-Replace `info` with `danger`, `warning`, or `success` for the other types. Write callouts only with `{% hint %}`.
+### 6.2 Callout rules
 
-<!-- CONFLICT: the human guide's translation section lists GitHub-style callout keywords ([!NOTE], [!TIP], [!IMPORTANT], [!WARNING]) while the callout section defines {% hint %}; resolved as {% hint %} only — human review needed -->
+- Use callouts sparingly so they keep their impact.
+- Do not place two callouts of the same type directly after each other. Callouts of different types can be stacked.
+- Do not put tables, procedures, bullet lists, or images inside a callout. Put them outside, so they do not distract from the main point.
+- When stacking callouts, leave an empty line between the end of the upper callout and the start of the lower one.
+- When a callout sits inside an ordered or unordered list item, leave an empty line between the list item and the callout, and indent the callout to match the item. Without the indentation, the numbering breaks.
+- If a list inside a callout is unavoidable, nest an unordered list inside an ordered list. Do not nest an ordered list inside an unordered list.
+<!-- CONFLICT: the human guide says an ordered list inside an unordered list inside a callout does not work, then shows an example saying "it didn't use to work, but now it does". Resolved conservatively as: do not nest ordered inside unordered. Human review needed. -->
 
-### 6.2 Rules
+**Example (callout in a list):**
 
-- Use a callout only when the content matches a trigger in the table above. Do not use callouts for ordinary information.
-- Do not place two callouts of the same type next to each other. Adjacent callouts must differ in type.
-- Do not put tables, procedures, bullet lists, or images inside a callout. Place them outside, next to it.
-- Inside an ordered or unordered list, put an empty line between the list item and the callout, and indent the callout to the start of the list item's text. Wrong indentation breaks the numbering.
-- When stacking two callouts, put an empty line between the end of the first and the start of the second.
-
-**Example:**
-
-````markdown
+```
 1. First step.
-2.  Second step.
+2. Second step.
 
-    {% hint style="info" %}
-    Callout text.
-    {% endhint %}
+   {% hint style="info" %}
+   The indentation and numbering work.
+   {% endhint %}
 3. Third step.
-````
-
-<!-- CONFLICT: human guide says ordered lists inside an unordered list in a callout "don't work", but its own live example then shows that case working ("It didn't use to work, but now it does"); resolved by the stricter rule that callouts hold no lists at all — human review needed -->
+```
 
 ---
 
 ## 7. Links and cross-references
 
-### 7.1 Link form decision table
+### 7.1 Core rules
 
-| Target | Form | Suffix after the link | Example |
-|---|---|---|---|
-| Another Continia Docs article | `[Article title](file-name.md)` | none | `[Basic concepts in Document Capture](basic-concepts-in-document-capture.md)` |
-| A heading in the same article | `[Text](#anchor-of-heading)` | none | `[Create a custom template](#to-create-a-custom-statement-description-template)` |
-| Microsoft article | `[Title](https://learn.microsoft.com/...)` | ` (Microsoft article)` | `[Keyboard shortcuts](https://learn.microsoft.com/en-us/dynamics365/business-central/keyboard-shortcuts) (Microsoft article)` |
-| PDF | `[Document name](URL)` | ` (PDF)` | `For more information, see [name of the document] (PDF).` |
-| GitBook documentation | `[Title](URL)` | ` (GitBook Docs)` | `[Reusable content](https://gitbook.com/docs/creating-content/reusable-content) (GitBook Docs)` |
-| Continia Learn lesson or module | In-sentence descriptive link (section 3.4) | none | section 3.4 |
-| Link consumed by Business Central, Learn, or Marketing | Permalink (7.4) | none | section 7.4 |
+- If an existing article already covers a topic, link to it. Do not restate its content.
+- Use page-based links for Continia Docs articles: `[Article title](file-name.md)`.
+- Link to a heading in the same article with an anchor: `[Create a custom template](#to-create-a-custom-statement-description-template)`.
+- When linking to an article that has the same name in several solutions, verify that the target belongs to the correct solution.
+- Never write "You can read more about this here". Write a descriptive link instead.
 
-### 7.2 Rules
+### 7.2 Link form selection
 
-- Use descriptive link text. ✅ `For more information, see [Setting up payment approval].` ❌ `You can read more about this here.`
-- Mark every link to a resource outside Continia Docs, or to a medium other than a webpage, with the suffix from the table.
-- When a linked article exists, link to it instead of repeating its content.
-- Put the lead-in before the instruction: `For more information, see [Article title].` Do not write `See [Article title] for more information.`
-- Use either `For more information, see [Article title].` or `For more information, see the [Article title] article.` Use one form consistently within an article.
-- When the same article title exists in several solutions, confirm the link points to the article of the correct solution.
+| Target | Form | Example |
+|---|---|---|
+| Continia Docs article | `For more information, see [article title].` (default) or `For more information, see the [article name] article.` | `For more information, see [Setting up payment approval](setting-up-payment-approval.md).` |
+| Microsoft article | Descriptive link followed by `(Microsoft article)`. | `For more information, see [Numbers](https://learn.microsoft.com/en-us/style-guide/numbers) (Microsoft article).` |
+| PDF | Descriptive link followed by `(PDF)`. | `For more information, see [name of the document] (PDF).` |
+| GitBook documentation | Descriptive link followed by `(GitBook Docs)`. | `For more information, see [Reusable content](https://gitbook.com/docs/creating-content/reusable-content) (GitBook Docs).` |
+| Other resource outside Continia Docs, or a medium other than a webpage | Descriptive link followed by a parenthetical naming the source or medium. | `… (Vendor article)` |
+| Continia Learn module | In-sentence descriptive link. Not under **Related information**. | See section 3.2. |
 
-### 7.3 Summary (table of contents) files
+Sentence-order rule: put the conditional or purpose clause before the instruction.
 
-- Never link from a summary file to an article outside the summary file's parent folder.
-- Write each entry's link text to match the target article's title. For an overview article, write the entry as `Overview`.
-- Order entries by what fits the folder: country lists alphabetically; Getting Started entries in the order the reader performs the processes; any other folder in the order the reader needs the topics.
-
-### 7.4 Permalinks
-
-Syntax:
-
-```
-http://go.continia.com/docs/[language code]/[solution code]/linkid=[article ID]
-```
-
-- Write the language code as `en-us` for English.
-- Write the article ID in lowercase (`cb-134`); the meta `id` is uppercase (`CB-134`).
-- Solution codes are in the table in 1.3.
-- Use permalinks when the link is for Business Central, Learn, or Marketing. Use relative `.md` links between Docs articles.
-
-| Product | Permalink example |
+| ✅ Correct | ❌ Incorrect |
 |---|---|
-| CB | http://go.continia.com/docs/en-us/cb/linkid=cb-134 |
-| CM | http://go.continia.com/docs/en-us/cm/linkid=cm-1 |
-| DC | http://go.continia.com/docs/en-us/dc/linkid=dc-38 |
-| DO | http://go.continia.com/docs/en-us/do/linkid=do-58 |
-| EM | http://go.continia.com/docs/en-us/em/linkid=em-38 |
-| OPplus | http://go.continia.com/docs/en-us/copp/linkid=copp-501 |
-| PM | http://go.continia.com/docs/en-us/pm/linkid=pm-38 |
+| `For more information, see Software lifecycle policy.` | `See Software lifecycle policy for more information.` |
+
+### 7.3 Related information
+
+An article can end with a **Related information** section. Footnotes (section 8.4) render below it when added with the native editor, so the HTML footnote method in section 8.4 is required.
+<!-- GAP: no verbatim example available — supply from corpus -->
+
+### 7.4 Summary files (ToC)
+
+- Link entries in `SUMMARY.md` to articles with page-based links.
+- Never link to an article outside the summary file's parent folder.
+- Sort entries in the way that fits the folder:
+
+| Folder content | Sort order |
+|---|---|
+| Country lists | Alphabetical |
+| **Getting Started** entries | In the order in which each process is followed |
+| Any other folder | In the sequence in which a reader needs the topics |
+
+- The topmost Overview article's entry name is "Overview".
+
+### 7.5 Permalinks
+
+Permalinks are used primarily in Business Central, and also by Learn and Marketing. Between Docs articles, use page-based links. Write a permalink only when the task asks for one.
+
+Syntax: `http://go.continia.com/docs/[language code]/[solution code]/linkid=[article ID]`. Write the article ID in lowercase in a permalink.
+
+| Solution | Example |
+|---|---|
+| CB | `http://go.continia.com/docs/en-us/cb/linkid=cb-134` |
+| CM | `http://go.continia.com/docs/en-us/cm/linkid=cm-1` |
+| DC | `http://go.continia.com/docs/en-us/dc/linkid=dc-38` |
+| DO | `http://go.continia.com/docs/en-us/do/linkid=do-58` |
+| EM | `http://go.continia.com/docs/en-us/em/linkid=em-38` |
+| OPplus | `http://go.continia.com/docs/en-us/copp/linkid=copp-501` |
+| PM | `http://go.continia.com/docs/en-us/pm/linkid=pm-38` |
 
 ---
 
-## 8. Tables, lists, and footnotes
+## 8. Tables, lists, footnotes, and HTML
 
-### 8.1 List form decision table
+### 8.1 List form selection
 
 | Situation | Use | Example |
 |---|---|---|
-| Three or fewer items in running text | Comma-separated list. Two items: `A and B`. Three items: Oxford comma. | `Features include A, B, and C.` |
-| Steps that must be taken in a specific order | Ordered list | `1. Search (...) for and select **Document Categories**.` `2. Click the **PURCHASE** code.` |
-| Four or five non-sequential items (actions, features, options) | Unordered list | `* **Show File** - opens the related document using your default application associated with the file type.` |
-| More than five items, or items that need comparing | Table (common in reference articles) | Reference overviews, configuration options, UI actions |
+| Three or fewer items in running text. | Comma-separated list (Oxford comma for exactly three or more). | `Features include A, B, and C.` |
+| Steps that must be taken in a specific order. | Ordered list (at most nine steps). | Installation steps, setup tasks. |
+| Non-sequential items: actions, features, options, capabilities. | Unordered list. | Button descriptions, settings options. |
+| More than five items, or items that must be compared. | Table. Common in reference articles. | Reference overviews, configuration options, UI actions. |
 
-<!-- CONFLICT: human guide says "use tables when the number of items in an unordered list is four or greater" (Tables section) but its decision table says tables are for "more than five items" (Lists table); resolved as table above five items — human review needed -->
+<!-- CONFLICT: the human guide says "use tables when the number of items in an unordered list is four or greater" and, in its table, "more than five items". Resolved as more than five (four or five non-sequential items use an unordered list). Human review needed. -->
 
-### 8.2 List formatting
+Unordered-list item pattern:
 
-- Write an unordered item that has a term and a description as `**Term** - description.` with a spaced hyphen. This is the only permitted hyphen-as-dash use.
-- Punctuate list items that are full sentences. Do not punctuate list items that are phrases.
-- Punctuate every item in a list the same way: if one item ends with punctuation, all do. Do not mix sentences and phrases in one list; rewrite the items to match.
-- Use an Oxford comma in short, non-bulleted lists of three or more items.
-
-✅ `raindrops on roses, whiskers on kittens, and bright copper kettles`
-❌ `raindrops on roses, whiskers on kittens and bright copper kettles`
-
-### 8.3 Footnotes in tables
-
-- Use footnotes only in tables and lists, to add information without cluttering the table.
-- Do not use native GitBook footnotes. Write the HTML form below.
-- Put the footnote block directly below the list or table that carries the footnote links.
-- Write the footnote `div` inside an `html` code block and close the `div`. An unclosed `div` breaks the article.
-
-**Example:**
-
-````markdown
-* An item with a footnote <sup><a class="footnote-ref" href="#fn-1">1</a></sup>
-* Another item with a footnote <sup><a class="footnote-ref" href="#fn-2">2</a></sup>
-
-```html
-<div class="footnotes">
-<ol>
-<li id="fn-1"><p>This is the footnote of the first item.</p></li>
-<li id="fn-2"><p>This is the footnote of the second item.</p></li>
-</ol>
-</div>
 ```
+* **Show Document Card** - opens the document card of the selected document.
+* **Show File** - opens the related document using your default application associated with the file type.
+* **Show Incoming Email** - opens the email containing the PDF or XML file used to create the document.
+```
+
+Punctuation:
+
+| List content | Rule |
+|---|---|
+| Bulleted sentences | End with a period. |
+| Bulleted phrases | No end punctuation. |
+| Any list | If one item is punctuated, punctuate all. Consistency overrides the two rules above. |
+
+Oxford comma:
+
+| ✅ Correct | ❌ Incorrect |
+|---|---|
+| `raindrops on roses, whiskers on kittens, and bright copper kettles` | `raindrops on roses, whiskers on kittens and bright copper kettles` |
+
+### 8.2 Tables
+
+- Introduce a table with a sentence such as "The following table describes (...)".
+- Use solution abbreviations (for example, PM) only in tables, and only when a full name would crowd the cell.
+
+### 8.3 HTML on GitBook (complex-table filters)
+
+When a markdown file contains HTML, such as the filter wrapper for a complex table, put each HTML entry in its own `html` fenced code block. Opening tag in one block, the non-HTML content (the table) between, and the closing tag in another block.
+
 ````
-
-### 8.4 HTML wrappers for complex tables
-
-- For complex tables with filters, put each block-level HTML tag in its own `html` code block. Write the opening tag, then the non-HTML content, then the closing tag.
-- Keep inline HTML (`<i>`, `<kbd>`, `<sup>`) inline; do not fence it.
-
-**Example:**
-
-````markdown
 ```html
 <div
   data-alphabetical-sort
@@ -705,82 +673,86 @@ http://go.continia.com/docs/[language code]/[solution code]/linkid=[article ID]
 ```
 ````
 
+### 8.4 Footnotes
+
+Use footnotes in tables (or lists) to add information while keeping the table uncluttered. Do not use the native footnote feature; it renders footnotes below **Related information** and supports only one footnote per item. Use this HTML method:
+
+````
+* An item with a footnote <sup><a class="footnote-ref" href="#fn-1">1</a></sup>
+* Another item with a footnote <sup><a class="footnote-ref" href="#fn-2">2</a></sup>
+
+```html
+<div class="footnotes">
+<ol>
+<li id="fn-1"><p>This is the footnote of the first item.</p></li>
+<li id="fn-2"><p>This is the footnote of the second item.</p></li>
+</ol>
+</div>
+```
+````
+
+Rules:
+
+1. Put the `<div>` section in an `html` fenced code block.
+2. Place that code block directly below the list or table that contains the footnote links. Otherwise the footnotes render elsewhere.
+3. Close the `</div>` tag at the end of the block. Otherwise the entire article breaks.
+
 ---
 
 ## 9. Vocabulary, grammar, and phrasing
 
-### 9.1 Voice and tone
+### 9.1 General writing rules
 
-| Rule | Do | Do not |
+| Topic | Rule | ✅ / ❌ |
 |---|---|---|
-| Language | Write US English. Settle spelling questions with Merriam-Webster (https://www.merriam-webster.com/). | Do not use British spellings. |
-| Voice | Use active voice. Exception: passive when the actor is unknown or irrelevant ("Three new fields have been added ..."). | Do not hide the actor when it matters. |
-| Person | Address the reader as "you". | Do not use "we". |
-| Terminology | Use one term for one concept, consistently. Align with Microsoft Business Central terminology. Where Microsoft and this guide disagree, follow this guide. | Do not use synonyms for the same concept. |
-| Tense | Use the present tense. ✅ `When enabled, Continia automatically assigns ...` | Do not use "will" or "would". ❌ `When enabled, Continia will automatically assign ...` |
-| Pronouns | Repeat the noun. ✅ `By connecting your data to the correct emission type, you can enrich your data` | Do not replace the noun with "it". ❌ `... you can enrich it` |
-| Exclamation marks | None. | Do not write `!` in prose. |
-| Adverbs | Delete them. | Do not use easily, just, quickly, simply, and similar adverbs. |
-| Redundant words | Write the short form (table below). | See the table. |
-| Conditional lead-ins | Put the lead-in before the instruction. ✅ `For more information, see Software lifecycle policy.` | ❌ `See Software lifecycle policy for more information.` |
-| Plurals | Write the plural or use "one or more". ✅ `Your Continia solutions`; `To add one or more rows or columns to a table` | Do not write `(s)`. ❌ `Your Continia solution(s)` |
-| Proper nouns | Write proper nouns in title case. | — |
-| Latin abbreviations | Write "for example" and "that is". If an abbreviation is unavoidable, follow e.g. and i.e. with a colon, not a comma. | Do not write `e.g.,` or `i.e.,`. |
-| Dashes | Do not use em dashes (—). If a dash is needed, use an en dash (–). Prefer restructuring the sentence over using a dash. | — |
+| Spelling | Use American English. Resolve doubt with Merriam-Webster. | ✅ color ❌ colour |
+| Voice | Write in active voice. Use passive only when no actor can be named without changing the meaning. | ✅ `Select the file.` ❌ `The file should be selected.` |
+| Person | Address the reader as "you". Do not use "we". | ✅ `You can specify …` ❌ `We can specify …` |
+| Tense | Use present tense. Do not use "will" or "would". | ✅ `When enabled, Continia automatically assigns …` ❌ `When enabled, Continia will automatically assign …` |
+| Terminology | Use one term for one concept, consistently. Align with Microsoft Business Central terms. When Microsoft and this guide disagree, follow this guide. | — |
+| Readers | Write for non-native speakers of English. Use plain, clear sentences. Do not use flowery language. | — |
+| Brevity | Delete adverbs, adjectives, and extra sections when the sentence is clear without them. | ✅ `The sentence is clear.` ❌ `The sentence is perfectly clear.` |
+| Noun repetition | Repeat the noun. Do not replace it with a pronoun. | ✅ `By connecting your data to the correct emission type, you can enrich your data (...)` ❌ `… you can enrich it (...)` |
+| Conditional clauses | Put the clause before the instruction. | ✅ `For more information, see Software lifecycle policy.` ❌ `See Software lifecycle policy for more information.` |
+| Exclamation marks | Never use them. | ❌ `Click **Save**!` |
+| All caps | Never write in all caps, even if the UI is in all caps. Exception: codes such as EMPL-RECON and PURCHASE. | ✅ `**Document capture setup**` |
+| Repeated meaning | Delete the redundant words "in order" (before "to"), "or not" (after "whether"), and "you can" (before "select"). | ✅ `To add a row, select …` ❌ `In order to add a row, you can select …` |
+| Pleonasms | Do not write "create new", "specify exactly", "add additional", "and then". | ✅ `Create a template.` ❌ `Create a new template.` |
+| Adverbs | Do not use "easily", "just", "quickly", "simply", or similar. | ✅ `Select **Save**.` ❌ `Simply select **Save**.` |
+| Latin | Do not use e.g., i.e., et al., etc. Write "for example", "that is", "and so on". If an abbreviation is unavoidable, follow it with a colon, not a comma. | ✅ `E.g.: A, B` ❌ `e.g., A, B` |
+| Dashes | Do not use em dashes (—). If a dash is needed, use an en dash (–). Prefer restructuring the sentence over using a dash. | ✅ `… – which is confusing` ❌ `… — which is confusing` |
+| Plurals | Do not add "(s)" to indicate singular or plural. If both must be indicated, write "one or more". | ✅ `Your Continia solutions` ❌ `Your Continia solution(s)`; ✅ `To add one or more rows or columns to a table (...)` |
+| Titles and headings | Use sentence case. | ✅ `Understanding data responsibility in Continia Banking` |
+| Proper nouns | Write in title case. | ✅ Continia Document Capture |
+| Environments | Write cloud, online, and on-premises environment names in sentence case. | ✅ `on-premises version` |
 
-Redundant words:
+<!-- GAP: the human guide names "website vs. web site" and "3 PM vs. 15:00" as examples of things this guide standardizes but never states which form to use -->
 
-| ❌ Do not write | ✅ Write |
-|---|---|
-| in order to configure | to configure |
-| whether or not | whether |
-| you can select | select |
-| create new | create |
-| specify exactly | specify |
-| add additional | add |
-| and then | Use a separate numbered step. |
+#### Contractions
 
-### 9.2 Contractions
+Use contractions by default. Never use the invalid contractions; write the full words instead.
 
-Use the valid contractions. Do not use the invalid ones. Do not use any other contraction ending in `'d` (for example, he'd, we'd, I'd). Other contractions are permitted.
+Valid contractions: You'll, Won't, It's, Can't, It'll, You're, That's, Aren't, Hasn't, Doesn't, Haven't, Don't.
 
-| Valid (use) | Invalid (do not use) |
-|---|---|
-| You'll | There'd |
-| Won't | They'd |
-| It's | You'd |
-| Can't | It'd |
-| It'll | Ain't |
-| You're | |
-| That's | |
-| Aren't | |
-| Hasn't | |
-| Doesn't | |
-| Haven't | |
-| Don't | |
+Invalid contractions: There'd, They'd, You'd, It'd, Ain't.
 
-### 9.3 Dates and numbers
+#### Dates
 
-**Dates.**
+Write dates in body text as month day, year. Example: July 4, 1776. Exception: the metadata `date` field uses `dd-mm-yyyy` (section 1.2).
 
-- Write dates in running text in American format: month day, year. ✅ `July 4, 1776` ❌ `4 July 1776`
-- Exception: the meta `date` field uses `dd-mm-yyyy`.
+#### Numbers
 
-<!-- GAP: the human guide's goals name "3 PM vs. 15:00" as a case needing a standard but states no rule; no time format is defined here -->
-
-**Numbers.**
-
-| Situation | Rule | ✅ | ❌ |
-|---|---|---|---|
-| Whole numbers zero through ten | Spell out | non-zero possibility; three options | 3 options |
-| 11 or greater | Numerals | 12 days of Christmas | twelve days of Christmas |
-| A list in which one item needs a numeral | Numerals for every item in the list | 9 ladies dancing, 10 lords a-leaping, 11 pipers piping | nine ladies dancing, 10 lords a-leaping, 11 pipers piping |
-| Two numbers that refer to different things appear together | One numeral, the other spelled out, regardless of the general rule | six 80-liter tanks | 6 80-liter tanks |
-| Start of a sentence | Never start with a numeral; spell it out or reword | `The deadline is in 12 days.` | `12 days remain.` |
+| Situation | Rule | ✅ / ❌ |
+|---|---|---|
+| Whole numbers zero through ten | Spell out. | ✅ `three options`; `non-zero possibility` ❌ `3 options` |
+| 11 or greater | Use numerals. | ✅ `12 days` ❌ `twelve days` |
+| One list item needs a numeral | Use numerals for all items in that list. | ✅ `9 ladies dancing, 10 lords a-leaping, 11 pipers piping` |
+| Two numbers for different things are adjacent | Use a numeral for one and spell out the other, regardless of the general rule. | ✅ `six 80-liter tanks` ❌ `6 80-liter tanks` |
+| Sentence start | Never start a sentence with a numeral. | ✅ `Twelve days remain.` ❌ `12 days remain.` |
 
 For further number cases, see [Numbers](https://learn.microsoft.com/en-us/style-guide/numbers) (Microsoft article).
 
-### 9.4 Solution and module names
+### 9.2 Continia solution and module names
 
 | Product | 1st mention | 2nd mention | Abbreviation |
 |---|---|---|---|
@@ -793,38 +765,42 @@ For further number cases, see [Numbers](https://learn.microsoft.com/en-us/style-
 | Solution | Continia OPplus | OPplus | OPplus |
 | Solution | Continia Collection Management | Collection Management | CM |
 | Solution | Continia Delivery Network | Continia Delivery Network | CDN |
-| Module | Continia Payment Approval | Payment Approval | — |
+| Module | Continia Payment Approval | Payment Approval | - |
 
 Rules:
 
-- Write the complete name on the first mention in the body of the article. Titles, metadata titles, and metadata descriptions are exempt from this rule (see 1.1).
-- Use the 2nd-mention form from the second mention on.
-- Exception: always write Continia Banking and Continia Finance in full.
-- Use abbreviations only in table cells. Do not use them in running text, headings, titles, or metadata.
+- Write the complete product name on the first mention in the article body. This does not apply to the title, the metadata title, or the metadata description.
+- After the first mention, use the shorter name from the table. Exception: Continia Banking and Continia Finance are always written in full.
+- Use abbreviations only in tables. Do not use them in running text.
 - Never alter a solution name.
-- Write environment words (cloud, online, on-premises) in sentence case.
-- In this guide, "CDN" in the table is Continia Delivery Network; "CDN" in section 11 is the content delivery network for images.
+- In the image rules (section 11.2), "CDN" means the content delivery network that hosts images, not Continia Delivery Network.
 
-### 9.5 Referring to versions of Continia solutions
+#### Continia Expense Mobile App
 
-| Mention | Pattern | Example |
-|---|---|---|
-| 1st | `Continia [Solution] [year] R[n] (v[BC version])` | Continia Document Capture 2025 R2 (v27) |
-| 2nd | `[Solution] [year] R[n]` | Document Capture 2025 R2 |
-| 2nd, service pack | `[Solution] [year] R[n] Service Pack [n]` | Document Capture 2025 R1 Service Pack 2 |
-| 2nd, hotfix | `[Solution] [year] R[n] Service Pack [n], hotfix [n]` | Document Capture 2025 R1 Service Pack 2, hotfix 3 |
+The mobile app for Expense Users is named Continia Expense Mobile App.
 
-### 9.6 Business Central and NAV
+- Write the full name on the first mention on a page or article. After that, you can write "Expense Mobile App".
+- Never drop the word "Mobile". Dropping it risks confusion with the Expense Management app for Business Central.
+- Write every word in title case.
+- In Expense Management mobile-app docs, use "tap" instead of "click" (section 5.2).
 
-- Document the latest Business Central version. Write "Business Central", not NAV and not "Business Central/NAV".
-- Exception: write NAV when the content applies only to a NAV installation (for example, updating an old version).
+#### Version references for Continia solutions
+
+| Pattern | Example |
+|---|---|
+| 1st mention: `Continia [Solution] [year] R[n] ([version])` | Continia Document Capture 2025 R2 (v27) |
+| 2nd mention: `[Solution] [year] R[n]` | Document Capture 2025 R2 |
+| With service pack: `[Solution] [year] R[n] Service Pack [n]` | Document Capture 2025 R1 Service Pack 2 |
+| With hotfix: `[Solution] [year] R[n] Service Pack [n], hotfix [n]` | Document Capture 2025 R1 Service Pack 2, hotfix 3 |
+
+### 9.3 Business Central and NAV
+
+Continia documentation focuses on the latest Business Central version. Write "Business Central". Do not write "NAV" or "Business Central/NAV". Exception: write NAV when the documentation is relevant only to a NAV installation (for example, when updating an old version).
 
 | 1st mention | 2nd mention | Abbreviation |
 |---|---|---|
 | Microsoft Dynamics 365 Business Central | Business Central | BC |
 | Microsoft Dynamics NAV | Dynamics NAV | NAV |
-
-Version names:
 
 | Marketing | Long name | Short name (menu) |
 |---|---|---|
@@ -841,131 +817,142 @@ Version names:
 | BC16 | Microsoft Dynamics 365 Business Central 2020 release wave 1 (BC v16) | BC v16 (BC 2020 wave 1) |
 | BC17 | Microsoft Dynamics 365 Business Central 2020 release wave 2 (BC v17) | BC v17 (BC 2020 wave 2) |
 
-<!-- GAP: the human guide's version table ends at BC17; later Business Central versions are not listed -->
+### 9.4 Specific terms
 
-### 9.7 Continia Expense Mobile App and Peppol
-
-- Name the mobile app for Expense Users "Continia Expense Mobile App". Always write every word in title case.
-- After the first mention on a page or article, write "Expense Mobile App". Drop "Continia" only; never drop "Mobile", because the name would be confused with the EM app for Business Central.
-- Write Peppol, not PEPPOL, when referring to the delivery network.
-- Write the network name as Peppol eDelivery Network. Write Peppol standards like this: Peppol BIS3.
-
-### 9.8 Fixed spellings and terms
-
-| Term | Write | Do not write | Notes |
-|---|---|---|---|
-| e-prefixed terms | eBilling, eDocument, eInvoicing, eOrder | e-Billing, E-Invoicing | Lowercase "e", then an uppercase letter, no hyphen |
-| email | email | e-mail | |
-| ID | ID | id, Id | |
-| once | when, after | once (as a synonym of "when" or "after") | ✅ `After you save the document, the status changes.` ❌ `Once you save ...` |
-| on premises / on-premises | `on premises` as an adverb; `on-premises` as an adjective; always `on-premises` in titles and headings | — | ✅ `Business Central on premises`; `If you choose on-premises OCR` |
-| postal code | postal code | postcode, post code | |
-| into / in to | `import into`; `log in to` | `log into` | One imports from somewhere and into somewhere else. One logs in to something. |
-| website | website | web site | Merriam-Webster form |
-| checkbox | checkbox | check box | |
+| Term | Rule | ✅ / ❌ |
+|---|---|---|
+| eBilling, eDocument, eInvoicing, eOrder | No hyphen; lowercase "e" followed by an uppercase letter. | ✅ eInvoicing ❌ e-invoicing, Einvoicing |
+| email | One word, no hyphen. | ✅ email ❌ e-mail |
+| ID | Uppercase. | ✅ ID ❌ id, Id |
+| once | Do not use as a synonym for "when" or "after". | ✅ `After the import finishes, …` ❌ `Once the import finishes, …` |
+| on premises / on-premises | Without a hyphen as an adverb; with a hyphen as an adjective. In article titles, always use the hyphenated form. | ✅ `Business Central on premises`; `the on-premises version`; `If you choose on-premises OCR` |
+| postal code | Use "postal code". | ❌ postcode, post code |
+| into / in to | Import something from somewhere and into somewhere else. Log in to something. | ✅ `import into`; `log in to` |
+| checkbox | One word. | ✅ checkbox ❌ check box |
+| Peppol (network) | Write "Peppol", not all caps. | ✅ Peppol ❌ PEPPOL |
+| Peppol network name | Peppol eDelivery Network. | — |
+| Peppol standards | `Peppol BIS3`. | — |
 
 ---
 
 ## 10. Sentence-pattern library
 
-Copy these patterns verbatim and fill the bracketed slots.
+Copy these patterns. Replace bracketed slots.
+
+### 10.1 Procedure openers and UI paths
 
 | Purpose | Pattern |
 |---|---|
-| Link to an article | `For more information, see [Article title].` or `For more information, see the [article name] article.` |
-| Link to a Microsoft article | `For more information, see [Article title](URL) (Microsoft article).` |
-| Link to a PDF | `For more information, see [Document name](URL) (PDF).` |
-| Link to a Learn lesson | `For more information on this, including a practical scenario, see the [Continia Learn](https://learn.continia.com/) unit on [lesson name](URL).` |
-| Link to a released feature's article | `To learn more about the [Feature name] feature, see [Article title].` |
-| Introduce a table | `The following table describes [subject].` |
-| Introduce a procedure | `To [verb] [object]:` |
-| Open a page by Search | `Search (<i class="fa-magnifying-glass">:magnifying-glass:</i>) for and select **[Page or list name]**.` |
+| Search opener | `Search (<i class="fa-magnifying-glass">:magnifying-glass:</i>) for and select **[page/list name]**.` |
+| Introducing a procedure | `To [verb] [object]:` |
+| Location + field | `In the **[dialog name]** dialog box, in the **[field name]** field, [enter/select] [value].` |
+| Window / FastTab / page / card / dropdown | `In the **[UI element]** window`; `on the **[UI element]** FastTab`; `on the **[UI element]** page`; `on the **[UI element]** card`; `in the **[UI element]** dropdown menu` |
+| Action bar path | `On the action bar, click **[UI element]** > **[another UI element]**.` |
 | Menu path | `Click **[A]** > **[B]** > **[C]**.` |
-| Action bar | `On the action bar, click **[UI element]** > **[another UI element]**.` |
-| Window | `In the **[UI element]** window, ...` |
-| FastTab | `On the **[UI element]** FastTab, ...` |
-| Page | `On the **[UI element]** page, ...` |
-| Card | `On the **[UI element]** card, ...` |
-| Dialog box | `In the **[UI element]** dialog box, ...` |
-| Dropdown menu | `In the **[UI element]** dropdown menu, ...` |
-| Field with data entry | `In the **[Field name]** field, enter [value].` |
-| Icon menu | `Click <i class="fa-ellipsis-vertical">:ellipsis-vertical:</i> > **[Action]**.` |
-| Toggle | `To [goal], enable the **[Toggle name]** toggle.` |
-| Checkbox | `Select the **[Name]** checkbox.` / `Clear the **[Name]** checkbox.` |
+| Icon menu path (icon referenced directly) | `Click <i class="fa-ellipsis-vertical">:ellipsis-vertical:</i> > **Edit** to open the template card.` |
+| Toggle | `To [goal], enable the **[toggle name]** toggle.` |
+| Mobile (EM mobile app) | `Tap **[button]**.` |
 | Key press | `Press <kbd>[Key]</kbd>.` |
-| Example lead-in | `For example, [specific case].` |
+
+### 10.2 Cross-references
+
+| Purpose | Pattern |
+|---|---|
+| Docs article | `For more information, see [article title].` or `For more information, see the [article name] article.` |
+| Microsoft article | `For more information, see [article title] (Microsoft article).` |
+| PDF | `For more information, see [document name] (PDF).` |
+| Learn | `For more information on this, including a practical scenario, see the [Continia Learn](https://learn.continia.com/) unit on [[topic]]([module URL]).` |
+| Release plan feature | `To learn more about the [feature name] feature, see [article title].` |
+
+### 10.3 Introductions and examples
+
+| Purpose | Pattern |
+|---|---|
+| Table intro | `The following table describes (...)` |
+| Example sentence | `[Statement] (for example, [illustration]).` |
+| Scenario need | `Occasionally, you may need to [action]. For example, [situation].` |
+| Benefit | `This is useful if, for example, you'd like [outcome].` |
+| Feature description | `[Feature] enables you to [outcome].` |
+| Release plan entry | `Support for [noun phrase]` / `[Verb-ing] [object]` |
+| Walkthrough intro | `This walkthrough includes [n] procedures that help you [goal]. [Why it matters.]` |
 
 ---
 
 ## 11. Images, media, files, and template variables
 
-### 11.1 Images
+### 11.1 Image syntax
 
-| Rule | Do | Do not |
+| Method | Syntax | Use when |
 |---|---|---|
-| Necessity | Add a screenshot only when the article cannot be understood without it. Screenshots reduce maintainability. | Do not add decorative screenshots. |
-| Role | Let the image support the text. | Do not use an image to replace text. |
-| Format | Use PNG. | Do not use JPG for screenshots. |
-| Alt text | Always write alt text. | Do not omit it. |
-| Filename | Use hyphens between words and end with a `yyyymmdd` timestamp. ✅ `Sales-orders-outstanding-orders-20230601.png` | Do not use spaces or omit the timestamp. |
-| URL | Use the exact filename case as on the CDN. ✅ `https://xaznkhxfsb.cloudimg.io/Docs/Moon.jpg` | ❌ `https://xaznkhxfsb.cloudimg.io/Docs/Moon.JPG`, ❌ `https://xaznkhxfsb.cloudimg.io/docs/moon.jpg` |
-| URL suffix | Remove everything after the file extension. ✅ `https://xaznkhxfsb.cloudimg.io/Docs/EN-US/DO/Scenario%20flow%20diagram.png` | ❌ `...diagram.png?vh=ae4f3d` |
+| Markdown (default) | `![[alt text]](https://xaznkhxfsb.cloudimg.io/Docs/[path]/[File-name].png)` | The image does not need to link to itself. |
+| HTML | `<figure><img src="[URL]" alt="[alt text]"><figcaption></figcaption></figure>` | The image must link to itself. |
 
-Markdown form (alt text, no self-link):
+<!-- GAP: the human guide says only HTML lets you link an image to itself but gives no syntax for it -->
 
-```markdown
-![The Moon](https://xaznkhxfsb.cloudimg.io/Docs/Moon.jpg)
-```
+### 11.2 Image rules
 
-HTML form (use only when the image must link to itself):
+| Topic | Rule |
+|---|---|
+| Need | Use a screenshot only when it is crucial for understanding. Screenshots lower maintainability. |
+| Role | Images support the text. Do not let an image replace text. |
+| Format | PNG. |
+| Alt text | Always provide it. |
+| Filename | Separate words with hyphens and end with a timestamp `yyyymmdd`. ✅ `Sales-orders-outstanding-orders-20230601.png` |
+| URL case | The CDN is case-sensitive. Match the exact filename as stored. ✅ `https://xaznkhxfsb.cloudimg.io/Docs/Moon.jpg` ❌ `https://xaznkhxfsb.cloudimg.io/Docs/Moon.JPG`; ❌ `https://xaznkhxfsb.cloudimg.io/docs/moon.jpg` |
+| URL suffix | Remove everything after the file extension. ✅ `https://xaznkhxfsb.cloudimg.io/Docs/EN-US/DO/Scenario%20flow%20diagram.png` ❌ `https://xaznkhxfsb.cloudimg.io/Docs/EN-US/DO/Scenario%20flow%20diagram.png?vh=ae4f3d` |
 
-```html
-<figure><img src="https://xaznkhxfsb.cloudimg.io/Docs/Moon.jpg" alt="Also the Moon."><figcaption></figcaption></figure>
-```
-
-### 11.2 StoryLane walkthroughs
-
-StoryLane walkthroughs are interactive demos, not walkthrough articles.
+### 11.3 StoryLane walkthroughs
 
 ```
-{% StoryLaneEmbed url="https://app.storylane.io/share/y7ufk2sr2lfl" %}
+{% StoryLaneEmbed url="https://app.storylane.io/share/[share id]" %}
 ```
 
-### 11.3 Videos
+### 11.4 Videos
 
-- Write videos with `{% embed url="..." %}`.
-- Remove the URL suffix: keep the `?h=[hash]` parameter and delete everything after it (from the first `&`).
-
-✅
 ```
-{% embed url="https://player.vimeo.com/video/865548640?h=e083c6692e" %}
-```
-❌ `...?h=762ac8ea2a&badge=0&autopause=0&player_id=0&app_id=58479`
-
-<!-- CONFLICT: the human guide's embed example keeps the "&badge=0&autopause=0..." suffix while the rule beside it says to remove everything after the file extension; resolved by following the rule and cleaning the example — human review needed -->
-
-### 11.4 Files
-
-Add a downloadable file with a link at the bottom of the article:
-
-```markdown
-{% file src="../assets/[your_file].[your_file_extension]" %}
+{% embed url="https://player.vimeo.com/video/[video id]?h=[hash]" %}
 ```
 
-### 11.5 Reusable content and variables
+Remove every URL parameter after `?h=[hash]` (such as `&badge=0&autopause=0&player_id=0&app_id=58479`) and any trailing characters.
 
-- Name reusable-content files in lowercase with hyphens instead of spaces.
-- Point to a reusable-content file with a relative path ending in `/.gitbook/includes/[name-of-include]`. Write one `../` for each subfolder between the language folder and the article. Example: an article three subfolders below the language folder needs three `../`.
-- Inside the text of a reusable-content file, write every heading one level lower than intended (intended h2 becomes h3). This is a workaround for a GitBook bug.
-- When reusable content uses a variable, define the variable in a `vars` block above the filename h1.
+- ✅ `https://player.vimeo.com/video/1235085959?h=762ac8ea2a`
+- ❌ `https://player.vimeo.com/video/1235085959?h=762ac8ea2a&badge=0&autopause=0&player_id=0&app_id=58479`
 
-```yaml
+<!-- CONFLICT: the human guide tells writers to strip the URL suffix for videos but its Typora embed example keeps &amp;badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479. Stripping is applied here. Human review needed. -->
+
+### 11.5 Files
+
+Add a download link at the bottom of the article:
+
+```
+{% file src="../assets/[file-name].[extension]" %}
+```
+
+### 11.6 Reusable content and variables
+
+- Reusable content (includes) lives under `.gitbook/includes/`.
+- The number of `../` in an include path equals the number of folders between the language folder and the article file. Example: an article three subfolders below `en-us` needs three `../` before `/.gitbook/includes/[name-of-include]`.
+- Headings inside a reusable-content file: write every heading one level lower than intended. Example: write an intended h2 as an h3. This GitBook workaround applies until GitBook fixes the bug.
+- Name a reusable-content file in lowercase with hyphens instead of spaces.
+- Use page-based links inside reusable content (section 7.1).
+<!-- GAP: the human guide's "To add reusable content in Typora" section announces a syntax example but the example is missing; the only evidence of include syntax is {{include "standard-codes-and-units-of-measure" "eDocuments"}} in its translation section -->
+
+Variables: when the reusable content you include contains a variable (for example, the product title), define it in a `vars` YAML block above the filename h1:
+
+````
+---
+vars:
+  [name_of_the_variable]: [Content of the variable]
+---
+
+# [filename-slug]
+````
+
+**Example:**
+
+```
 ---
 vars:
   product_title: Document Output
 ---
 ```
-
-<!-- GAP: the human guide's "To add reusable content in Typora" section announces an include syntax but omits the example; the only include syntax visible in the guide is the translation-section example {{include "standard-codes-and-units-of-measure" "eDocuments"}}; confirm the include syntax before writing one -->
-
-<!-- GAP: the human guide gives no syntax for referencing a defined variable in the article body (the "To add a variable on GitBook" section is an unfilled placeholder) -->
