@@ -181,10 +181,15 @@ export async function runPollCycle(
           }
 
           // Mark the item as documented so it is visible in the ADO overview
-          // (idempotent — keeps an existing tag if the item was reopened).
+          // (idempotent — keeps an existing tag if the item was reopened). A
+          // task's article is delivered on its parent, so the tag goes there.
+          const taggedId = result.deliveredToId ?? itemId;
           try {
-            await deps.addTagToWorkItem(config, itemId, config.docsWrittenTag);
-            log(`#${itemId}: Added "${config.docsWrittenTag}" tag`);
+            await deps.addTagToWorkItem(config, taggedId, config.docsWrittenTag);
+            log(
+              `#${itemId}: Added "${config.docsWrittenTag}" tag` +
+                `${taggedId !== itemId ? ` to parent #${taggedId}` : ''}`,
+            );
           } catch (tagErr) {
             log(`#${itemId}: Warning — failed to add tag: ${tagErr}`);
           }

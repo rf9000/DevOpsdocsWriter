@@ -148,6 +148,30 @@ function commentHeader(c: OutputClassification, attachmentName: string): string 
 }
 
 /**
+ * Where the deliverable is published. A task is a slice of the work on its
+ * parent (a bug, a user story, ...), and the parent is where people look for
+ * the documentation, so a task's deliverable goes on its parent. Any other
+ * type, and a task without a parent, is published on the item itself — for
+ * which this returns undefined.
+ */
+export function parentDeliveryTarget(workItem: WorkItemResponse, itemType: string): number | undefined {
+  return itemType.trim().toLowerCase() === 'task' ? sdk.parseParentId(workItem) : undefined;
+}
+
+/** An HTML link to a work item, shown as `#<id>`. */
+function workItemLink(config: AppConfig, id: number): string {
+  const href = `${config.orgUrl}/${encodeURIComponent(config.project)}/_workitems/edit/${id}`;
+  return `<a href="${escapeHtml(href)}">#${id}</a>`;
+}
+
+/** The short comment left on a task whose deliverable went to its parent. */
+function pointerComment(config: AppConfig, kind: OutputKind, parentId: number): string {
+  const noun =
+    kind === 'update' ? 'Documentation update' : kind === 'changelog' ? 'Changelog entry' : 'Article';
+  return `📄 <b>${noun} added to parent work item ${workItemLink(config, parentId)}.</b>`;
+}
+
+/**
  * Recover the article body the agent embeds between `<<<ARTICLE>>>` …
  * `<<<END-ARTICLE>>>` markers. The agent is required to Write the validated
  * article to the output path AND mirror it here as a safety copy; when it
@@ -561,6 +585,7 @@ async function runDocsItem(
       };
     }
     const { itemTitle, itemType, itemDescription, comments, pullRequests, product, docsHomes, targetRepoPath, forceNew } = gathered;
+    const parentId = parentDeliveryTarget(gathered.workItem, itemType);
     run.title = itemTitle;
     run.product = product.name;
     const effectiveConfig: AppConfig = { ...config, targetRepoPath };
@@ -726,31 +751,56 @@ async function runDocsItem(
       writeFileSync(summaryPath, commentBody.endsWith('\n') ? commentBody : `${commentBody}\n`);
       log(`  #${itemId}: [DRY RUN] Output   → ${deliverablePath}`);
       log(`  #${itemId}: [DRY RUN] Summary  → ${summaryPath}`);
-      log(`  #${itemId}: [DRY RUN] Skipping ADO writes`);
+      log(
+        `  #${itemId}: [DRY RUN] Skipping ADO writes` +
+          `${parentId ? ` (would deliver to parent #${parentId})` : ''}`,
+      );
       return { itemId, documented: true, articlePath: deliverablePath, summaryPath, productName: product.name };
     }
 
-    // Attach the deliverable, then comment.
+    // Attach the deliverable, then comment — on the parent for a task that has
+    // one, on the item itself otherwise.
+    const targetId = parentId ?? itemId;
+    const onParent = parentId ? ` on parent #${parentId}` : '';
     const content = readFileSync(deliverablePath, 'utf-8');
     const attachmentName = deliverableName;
     const uploaded = await deps.uploadAttachment(config, attachmentName, content);
     await deps.linkAttachmentToWorkItem(
       config,
-      itemId,
+      targetId,
       uploaded.url,
       attachmentName,
-      `Generated documentation (${classification.kind})`,
+      `Generated documentation (${classification.kind})` +
+        `${parentId ? ` from task #${itemId}` : ''}`,
     );
-    log(`  #${itemId}: Attached ${attachmentName}`);
+    log(`  #${itemId}: Attached ${attachmentName}${onParent}`);
 
     // ADO comments render as HTML, not Markdown, so the agent's Markdown
     // summary must be converted — otherwise `##`, `**bold**` and ``` fences
     // show up literally.
-    const comment = `${commentHeader(classification, attachmentName)}${markdownToHtml(commentBody)}`;
-    await deps.addWorkItemComment(config, itemId, comment);
-    log(`  #${itemId}: Posted confirmation comment`);
+    const source = parentId ? `<br/>Written from task ${workItemLink(config, itemId)}.` : '';
+    const comment = `${commentHeader(classification, attachmentName)}${source}${markdownToHtml(commentBody)}`;
+    await deps.addWorkItemComment(config, targetId, comment);
+    log(`  #${itemId}: Posted confirmation comment${onParent}`);
 
-    return { itemId, documented: true, articlePath: deliverablePath, productName: product.name };
+    // The deliverable is published by now; a failure of the pointer back on
+    // the task must not fail the item, or the retry would attach it again.
+    if (parentId) {
+      try {
+        await deps.addWorkItemComment(config, itemId, pointerComment(config, classification.kind, parentId));
+        log(`  #${itemId}: Posted pointer comment to parent #${parentId}`);
+      } catch (err) {
+        log(`  #${itemId}: Warning — failed to post the pointer comment: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    return {
+      itemId,
+      documented: true,
+      articlePath: deliverablePath,
+      productName: product.name,
+      ...(parentId ? { deliveredToId: parentId } : {}),
+    };
   } catch (err) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     log(`  #${itemId}: Error — ${errorMsg}`);

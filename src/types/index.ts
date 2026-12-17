@@ -141,6 +141,12 @@ export interface DocsProcessResult {
   articlePath?: string;
   /** Product (solution) the work item resolved to, e.g. "Continia Banking" (once resolved). */
   productName?: string;
+  /**
+   * The parent work item the deliverable was attached to instead, when the
+   * processed item is a task with a parent. The watcher puts the docs-written
+   * tag there; the trigger tags still come off the processed item.
+   */
+  deliveredToId?: number;
   /** Path to the agent summary file (written on dry runs instead of logging it). */
   summaryPath?: string;
   error?: string;

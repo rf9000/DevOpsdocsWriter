@@ -286,6 +286,19 @@ export function parsePullRequestRefs(
   return refs;
 }
 
+const PARENT_LINK = 'System.LinkTypes.Hierarchy-Reverse';
+
+/**
+ * The id of a work item's parent, read off its `Hierarchy-Reverse` relation
+ * (present when the item was fetched with `$expand=all`). The relation's url
+ * ends in the parent's id. Undefined when the item has no parent.
+ */
+export function parseParentId(workItem: WorkItemResponse): number | undefined {
+  const url = (workItem.relations ?? []).find((rel) => rel.rel === PARENT_LINK)?.url;
+  const id = /\/workItems\/(\d+)$/i.exec(url ?? '')?.[1];
+  return id ? Number(id) : undefined;
+}
+
 interface PullRequestResponse {
   pullRequestId: number;
   title?: string;

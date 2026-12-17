@@ -7,6 +7,7 @@ import {
   getWorkItem,
   getWorkItemComments,
   parsePullRequestRefs,
+  parseParentId,
   getPullRequestContext,
   getFileAtCommit,
   uploadAttachment,
@@ -431,5 +432,29 @@ describe('uploadAttachment + linkAttachmentToWorkItem', () => {
     expect(body[0].value.rel).toBe('AttachedFile');
     expect(body[0].value.url).toBe('https://example.com/att-1');
     expect(body[0].value.attributes.name).toBe('doc.md');
+  });
+});
+
+describe('parseParentId', () => {
+  const item = (relations?: WorkItemResponse['relations']): WorkItemResponse => ({
+    id: 1,
+    fields: {},
+    rev: 1,
+    url: 'u',
+    ...(relations ? { relations } : {}),
+  });
+
+  test('reads the parent id off the Hierarchy-Reverse link', () => {
+    const wi = item([
+      { rel: 'System.LinkTypes.Hierarchy-Forward', url: 'https://dev.azure.com/o/_apis/wit/workItems/7' },
+      { rel: 'System.LinkTypes.Hierarchy-Reverse', url: 'https://dev.azure.com/o/p/_apis/wit/workItems/90000' },
+    ]);
+    expect(parseParentId(wi)).toBe(90000);
+  });
+
+  test('returns undefined without a parent link or with a malformed url', () => {
+    expect(parseParentId(item())).toBeUndefined();
+    expect(parseParentId(item([{ rel: 'System.LinkTypes.Related', url: 'https://x/_apis/wit/workItems/5' }]))).toBeUndefined();
+    expect(parseParentId(item([{ rel: 'System.LinkTypes.Hierarchy-Reverse', url: 'https://x/_apis/wit/workItems/abc' }]))).toBeUndefined();
   });
 });

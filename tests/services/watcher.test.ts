@@ -66,6 +66,24 @@ describe('runPollCycle', () => {
     expect(deps.addTagToWorkItem).toHaveBeenCalledWith(config, 102, config.docsWrittenTag);
   });
 
+  test('an item delivered to its parent: docs-written tag goes on the parent, trigger tags come off the item', async () => {
+    const removeTagFromWorkItem = mock(() => Promise.resolve());
+    const deps = makeDeps({
+      queryTaggedWorkItems: mock(() => Promise.resolve([101])),
+      processDocsItem: mock((_c, id: number) =>
+        Promise.resolve({ itemId: id, documented: true, deliveredToId: 900 }),
+      ),
+      removeTagFromWorkItem,
+    });
+    const config = mockConfig();
+    await runPollCycle(config, store, deps);
+
+    expect(deps.addTagToWorkItem).toHaveBeenCalledTimes(1);
+    expect(deps.addTagToWorkItem).toHaveBeenCalledWith(config, 900, config.docsWrittenTag);
+    for (const call of removeTagFromWorkItem.mock.calls as unknown[][]) expect(call[1]).toBe(101);
+    expect(store.isProcessed(101)).toBe(true);
+  });
+
   test('a failed tag removal still adds the docs-written tag', async () => {
     const deps = makeDeps({
       queryTaggedWorkItems: mock(() => Promise.resolve([101])),

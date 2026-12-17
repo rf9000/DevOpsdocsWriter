@@ -1370,3 +1370,112 @@ describe('deliverableFileName', () => {
     expect(deliverableFileName(42, { kind: 'changelog' })).toBe('workitem-42-changelog.md');
   });
 });
+
+describe('processDocsItem delivery to the parent of a task', () => {
+  const PARENT = { rel: 'System.LinkTypes.Hierarchy-Reverse', url: 'https://dev.azure.com/o/p/_apis/wit/workItems/900' };
+  const taskItem = (type = 'Task', relations = [PARENT]) => {
+    const base = mockWorkItem();
+    return mockWorkItem({ fields: { ...base.fields, 'System.WorkItemType': type }, relations });
+  };
+
+  beforeEach(() => {
+    outDir = mkdtempSync(join(tmpdir(), 'proc-out-'));
+    docsDir = mkdtempSync(join(tmpdir(), 'proc-docs-'));
+    mkdirSync(join(docsDir, 'en-us', 'continia-banking'), { recursive: true });
+  });
+  afterEach(() => {
+    rmSync(outDir, { recursive: true, force: true });
+    rmSync(docsDir, { recursive: true, force: true });
+  });
+
+  test('a task with a parent: attachment and comment go to the parent, a pointer comment to the task', async () => {
+    const config = cfg();
+    const linkAttachmentToWorkItem = mock(() => Promise.resolve({}));
+    const addWorkItemComment = mock(() => Promise.resolve({}));
+    const deps = makeDeps({
+      getWorkItem: mock(() => Promise.resolve(taskItem())),
+      linkAttachmentToWorkItem,
+      addWorkItemComment,
+    });
+
+    const result = await processDocsItem(config, 42, deps);
+
+    expect(result.documented).toBe(true);
+    expect(result.deliveredToId).toBe(900);
+    expect(linkAttachmentToWorkItem).toHaveBeenCalledTimes(1);
+    expect((linkAttachmentToWorkItem.mock.calls[0] as unknown[])[1]).toBe(900);
+    // the file still carries the task's id: it is the task that was documented
+    expect((linkAttachmentToWorkItem.mock.calls[0] as unknown[])[3]).toBe('workitem-42-newfeature.md');
+
+    expect(addWorkItemComment).toHaveBeenCalledTimes(2);
+    const [parentCall, taskCall] = addWorkItemComment.mock.calls as unknown[][];
+    expect(parentCall![1]).toBe(900);
+    expect(parentCall![2] as string).toContain('Documentation article generated and attached');
+    expect(parentCall![2] as string).toContain('#42');
+    expect(taskCall![1]).toBe(42);
+    expect(taskCall![2] as string).toContain('added to parent work item');
+    expect(taskCall![2] as string).toContain('#900');
+  });
+
+  test('a task without a parent is delivered on the task itself', async () => {
+    const deps = makeDeps({ getWorkItem: mock(() => Promise.resolve(taskItem('Task', []))) });
+
+    const result = await processDocsItem(cfg(), 42, deps);
+
+    expect(result.documented).toBe(true);
+    expect(result.deliveredToId).toBeUndefined();
+    expect(deps.linkAttachmentToWorkItem).toHaveBeenCalledTimes(1);
+    expect(deps.addWorkItemComment).toHaveBeenCalledTimes(1);
+  });
+
+  test('a non-task with a parent is delivered on the item itself', async () => {
+    const linkAttachmentToWorkItem = mock(() => Promise.resolve({}));
+    const deps = makeDeps({
+      getWorkItem: mock(() => Promise.resolve(taskItem('User Story'))),
+      linkAttachmentToWorkItem,
+    });
+
+    const result = await processDocsItem(cfg(), 42, deps);
+
+    expect(result.deliveredToId).toBeUndefined();
+    expect((linkAttachmentToWorkItem.mock.calls[0] as unknown[])[1]).toBe(42);
+    expect(deps.addWorkItemComment).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed pointer comment does not fail the item', async () => {
+    const addWorkItemComment = mock((_c: AppConfig, id: number) =>
+      id === 42 ? Promise.reject(new Error('boom')) : Promise.resolve({}),
+    );
+    const deps = makeDeps({ getWorkItem: mock(() => Promise.resolve(taskItem())), addWorkItemComment });
+
+    const result = await processDocsItem(cfg(), 42, deps);
+
+    expect(result.documented).toBe(true);
+    expect(result.deliveredToId).toBe(900);
+  });
+
+  test('a failed write on the parent fails the item and posts no pointer comment', async () => {
+    const addWorkItemComment = mock(() => Promise.resolve({}));
+    const deps = makeDeps({
+      getWorkItem: mock(() => Promise.resolve(taskItem())),
+      linkAttachmentToWorkItem: mock(() => Promise.reject(new Error('rule blocks edit'))),
+      addWorkItemComment,
+    });
+
+    const result = await processDocsItem(cfg(), 42, deps);
+
+    expect(result.documented).toBe(false);
+    expect(result.error).toContain('rule blocks edit');
+    expect(addWorkItemComment).toHaveBeenCalledTimes(0);
+  });
+
+  test('dry-run on a task performs no ADO writes', async () => {
+    const deps = makeDeps({ getWorkItem: mock(() => Promise.resolve(taskItem())) });
+
+    const result = await processDocsItem(cfg({ dryRun: true }), 42, deps);
+
+    expect(result.documented).toBe(true);
+    expect(deps.linkAttachmentToWorkItem).toHaveBeenCalledTimes(0);
+    expect(deps.addWorkItemComment).toHaveBeenCalledTimes(0);
+  });
+});
